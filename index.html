@@ -1,129 +1,20 @@
-<!doctype html>
-<html lang="it"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crepuscolo: sonno per turnisti</title>
-<style>
-:root{color-scheme:dark;--bg:#14182b;--card:#1f2540;--ink:#eef0fa;--mut:#a5abca;--amb:#f2a65a;--vio:#7e83d6}
-body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
-h2{font-size:1.1rem;margin:28px 0 8px}section,details{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
-input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--vio);border-radius:10px;padding:8px;min-height:44px}
-button{cursor:pointer}button.on{background:var(--vio);color:var(--bg);font-weight:700}
-.row{display:grid;grid-template-columns:4.5em repeat(5,1fr);gap:6px;margin:6px 0;align-items:center}
-label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
-.big{font-size:2.2rem;font-weight:700;color:var(--amb);margin:0}.mut{color:var(--mut)}.warn{color:var(--amb)}ul{padding-left:18px}summary{min-height:32px}
-</style></head><body>
-<section id="now" aria-live="polite"></section>
-<button id="sleep" style="width:100%">Vado a letto adesso</button><div id="wakes"></div>
-<h2>I tuoi turni</h2>
-<p class="mut">M mattina, P pomeriggio, N notte, S smonto, R riposo. La notte va segnata nel giorno in cui inizia.</p>
-<section id="shifts"></section>
-<label>Rotazione di <input id="len" type="number" min="2" max="14" value="8" style="width:4em"> giorni <button id="rep">Ripeti</button></label>
-<h2>Piano del sonno</h2><p class="mut">Ogni riga è il sonno che finisce con la sveglia di quel giorno: l’ora di andare a letto può essere della sera prima.</p><div id="plan"></div>
-<button id="ics">Metti i promemoria nel calendario</button>
-<h2>Com’è andata?</h2>
-<section><p>Minuti per addormentarti</p><div id="lat"></div><p>Come ti sei svegliato (1 male, 5 bene)</p><div id="q"></div><p id="ok" class="mut"></p></section>
-<details><summary>Orari dei turni e impostazioni</summary><div id="cfg"></div></details>
-<p class="mut">Strumento informativo, non diagnostico. Se insonnia o sonnolenza persistono, consulta un medico. Se hai sonno non guidare.</p>
-<script>
-const C=90,$=id=>document.getElementById(id);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const cfg=Object.assign({Ms:"06:00",Me:"14:00",Ps:"14:00",Pe:"22:00",Ns:"22:00",Ne:"06:00",latency:20,wind:75,commute:30,prep:45,max:"09:00",n:5},load("cfg",{}));
-const shifts=load("shifts",{}),diary=load("diary",[]);
-const day0=()=>new Date(new Date().setHours(0,0,0,0));
-const date=i=>{const d=day0();d.setDate(d.getDate()+i);return d};
-const at=m=>{const d=day0();d.setMinutes(m);return d};
-const key=i=>date(i).toLocaleDateString("sv");
-const hm=m=>at(m).toLocaleTimeString("it",{hour:"2-digit",minute:"2-digit"});
-const mins=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
-function code(i){const s=shifts[key(i)];if(!s)return shifts[key(i-1)]==="N"?"S":"R";if(typeof s==="string")return s;
-  if(s.type!=="turno")return"R";const h=mins(s.start);return h<720?"M":h<1140?"P":"N"}
-const start=i=>i*1440+mins(cfg[code(i)+"s"]);
-const end=i=>{const c=code(i);let e=mins(cfg[c+"e"]);if(e<=mins(cfg[c+"s"]))e+=1440;return i*1440+e};
-const latency=()=>Math.round(diary.reduce((L,d)=>.8*L+.2*Math.min(45,Math.max(10,d.lat)),+cfg.latency));
-const cycles=(a,b)=>Math.max(1,Math.min(+cfg.n,Math.floor((b-a)/C)));
-
-const off=c=>c==="R"||c==="S";
-function episode(i){
-  const L=latency(),P=+cfg.wind,c=code(i),prev=code(i-1),e={i,c,warn:[],post:prev==="N"||c==="S"};
-  const limit=off(c)?Infinity:start(i)-cfg.commute-cfg.prep;
-  if(e.post){
-    e.bed=i*1440+mins(cfg.Ne)+ +cfg.commute+P;e.onset=e.bed+L;
-    e.n=off(c)?3:cycles(e.onset,limit);
-    e.wake=e.onset+e.n*C;
-    if(off(c))e.warn.push("Fine delle notti: sonno breve, poi stai alla luce e vai a letto presto stasera.");
-  }else{
-    e.wake=Math.min(limit,i*1440+mins(cfg.max));e.n=+cfg.n;
-    e.onset=e.wake-e.n*C;e.bed=e.onset-L;
-    const min=off(prev)?-Infinity:end(i-1)+ +cfg.commute+P;
-    if(e.bed<min){e.bed=min;e.onset=min+L;e.n=cycles(e.onset,Math.min(limit,e.onset+cfg.n*C));e.wake=e.onset+e.n*C}
-  }
-  if(e.wake>limit)e.warn.push("Poco tempo tra i due turni: dormi appena puoi.");
-  return e;
-}
-
-function plan(){
-  const a=[];for(let i=-1;i<=14;i++)a.push(episode(i));
-  for(let k=a.length-2;k>=0;k--){ // nei riposi anticipa al massimo 60 min a notte
-    const x=a[k],y=a[k+1],gap=x.bed-(y.bed-1440);
-    if(off(x.c)&&!x.post&&!y.post&&gap>60&&gap<360){for(const f of["bed","onset","wake"])x[f]-=gap-60;x.warn.push("Anticipato un po’ per preparare il prossimo turno.")}
-  }
-  for(const e of a){
-    e.start=e.bed-cfg.wind;
-    const hot=diary.slice(-3).filter(d=>d.lux).length>=2;
-    e.steps=[[e.onset-480,"Ultima caffeina"],
-      e.post?[e.bed-cfg.wind-cfg.commute,"Fine notte: occhiali da sole, niente soste"]:[e.start-(hot?90:60),"Luci calde e filtro blu"],
-      [e.start,"Inizia la routine: luci basse, doccia tiepida"],
-      [e.start+30,"Via gli schermi, camera fresca e buia"],
-      [e.bed,"Buio totale"],[e.wake,e.post?"Sveglia":"Sveglia e luce intensa"]];
-    if(e.c==="N"&&!e.post)e.steps.push([start(e.i)-360,"Pisolino di 90 min prima della notte"]);
-    e.steps.sort((x,y)=>x[0]-y[0]);
-  }
-  return a;
-}
-
-const names={M:"mattina",P:"pomeriggio",N:"notte",R:"riposo",S:"smonto"};
-function render(){
-  const all=plan(),t=(Date.now()-day0())/6e4;
-  const next=all.flatMap(e=>e.steps).sort((x,y)=>x[0]-y[0]).find(s=>s[0]>t);
-  const asleep=all.find(e=>t>=e.bed&&t<e.wake),d=Math.round(next[0]-t);
-  $("now").innerHTML=asleep?`<p>Ora è il momento di dormire. Sveglia</p><p class="big">${hm(asleep.wake)}</p>`
-    :`<p>${next[1]}</p><p class="big">${hm(next[0])}</p><p class="mut">tra ${Math.floor(d/60)} h ${d%60} min</p>`;
-  const open=new Set([...document.querySelectorAll("#plan details[open]")].map(x=>x.dataset.i));
-  $("plan").innerHTML=all.filter(e=>e.i>=0&&e.i<7).map(e=>`<details data-i="${e.i}" ${open.has(String(e.i))?"open":""}>
-    <summary>${date(e.i).toLocaleDateString("it",{weekday:"short",day:"numeric"})}, ${names[e.c]}: a letto <b>${hm(e.bed)}</b>, sveglia <b>${hm(e.wake)}</b></summary>
-    <ul>${e.steps.map(([m,x])=>`<li><b>${hm(m)}</b> ${x}</li>`).join("")}</ul>
-    <p class="mut">${e.n} cicli (${e.n*1.5} h di sonno)</p>${e.warn.map(w=>`<p class="warn">${w}</p>`).join("")}</details>`).join("");
-}
-function grid(){
-  $("shifts").innerHTML=[...Array(14)].map((_,i)=>`<div class="row"><span>${date(i).toLocaleDateString("it",{weekday:"short",day:"numeric"})}</span>${["M","P","N","S","R"].map(c=>`<button data-i="${i}" data-c="${c}" aria-pressed="${code(i)===c}" class="${code(i)===c?"on":""}">${c}</button>`).join("")}</div>`).join("");
-}
-const saveShifts=()=>{store("shifts",shifts);grid();render()};
-$("shifts").onclick=ev=>{const b=ev.target.closest("button");if(b){shifts[key(+b.dataset.i)]=b.dataset.c;saveShifts()}};
-$("rep").onclick=()=>{const n=Math.min(14,Math.max(2,+$("len").value||8)),p=[...Array(n)].map((_,i)=>code(i));
-  for(let i=n;i<56;i++)shifts[key(i)]=p[i%n];saveShifts()};
-
-$("sleep").onclick=()=>{const t=(Date.now()-day0())/6e4+latency();
-  $("wakes").innerHTML=`<section>Metti la sveglia a:<ul>${[3,4,5,6].map(n=>`<li><b>${hm(t+n*C)}</b> (${n*1.5} h di sonno)</li>`).join("")}</ul></section>`};
-
-const fields={Ms:"Mattina, inizio",Me:"Mattina, fine",Ps:"Pomeriggio, inizio",Pe:"Pomeriggio, fine",Ns:"Notte, inizio",Ne:"Notte, fine",commute:"Tragitto (minuti)",prep:"Per prepararti (minuti)",max:"Nei giorni liberi svegliati entro",n:"Cicli desiderati",latency:"Latenza iniziale (minuti)",wind:"Durata routine (minuti)"};
-const range={commute:[0,180],prep:[0,180],n:[4,6],latency:[15,30],wind:[60,90]};
-$("cfg").innerHTML=Object.entries(fields).map(([k,l])=>`<label>${l}<input name="${k}" value="${cfg[k]}" ${range[k]?`type="number" min="${range[k][0]}" max="${range[k][1]}"`:`type="time"`}></label>`).join("");
-$("cfg").onchange=ev=>{const x=ev.target;if(!x.value||!x.checkValidity())return x.reportValidity();cfg[x.name]=x.value;store("cfg",cfg);render()};
-
-// Diario: un tocco, una voce al giorno
-function log(f,v){let d=diary.find(x=>x.date===key(0));if(!d)diary.push(d={date:key(0),lat:latency()});d[f]=v;store("diary",diary);$("ok").textContent="Salvato";render()}
-for(const[id,f,vals]of[["lat","lat",[10,20,30,45]],["q","quality",[1,2,3,4,5]]]){
-  $(id).innerHTML=vals.map(v=>`<button>${v}</button> `).join("");
-  $(id).onclick=ev=>{const b=ev.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle("on",x===b));log(f,+b.textContent)};
-}
-
-$("ics").onclick=()=>{
-  const f=m=>at(m).toLocaleString("sv").replace(/[-:]/g,"").replace(" ","T");
-  const ev=plan().filter(e=>e.i>=0).flatMap(e=>[[e.start,"Inizia la routine"],[e.bed,"Buio totale"]].map(([t,x],k)=>
-    ["BEGIN:VEVENT",`UID:${key(e.i)}-${k}@crepuscolo`,`DTSTAMP:${f(0)}`,`DTSTART:${f(t)}`,"DURATION:PT10M",`SUMMARY:${x}`,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY",`DESCRIPTION:${x}`,"END:VALARM","END:VEVENT"].join("\r\n")));
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Crepuscolo//IT",...ev,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"}));
-  a.download="crepuscolo.ics";a.click()};
-grid();render();setInterval(render,60000);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primal Engine App</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; text-align: center; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        button { background: #2ecc71; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Primal Engine</h1>
+        <p>Il tuo copilota biologico è quasi pronto.</p>
+        <button onclick="alert('Il motore sta caricando...')">Prova l'App</button>
+    </div>
+</body>
+</html>
