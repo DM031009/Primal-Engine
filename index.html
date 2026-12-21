@@ -94,7 +94,6 @@
 <div class="container">
     <h1>Bio-Sync Pro</h1>
 
-    <!-- SEZIONE 1: INPUT PRINCIPALI -->
     <div class="card">
         <label>1. Orario Sveglia</label>
         <input type="time" id="wakeTime" value="07:00">
@@ -111,7 +110,6 @@
         <input type="time" id="currentTime" value="23:00">
     </div>
 
-    <!-- SEZIONE 2: INTEGRATORI -->
     <div class="card">
         <label>4. Integratori (Bonus Latenza)</label>
         <div class="checkbox-group">
@@ -126,7 +124,6 @@
         <input type="number" id="melatoninDose" value="1" step="0.5">
     </div>
 
-    <!-- SEZIONE 3: BIOLOGIA -->
     <div class="card">
         <label>5. Parametri Biologici</label>
         <label>Latenza base (minuti)</label>
@@ -137,17 +134,15 @@
 
     <div id="alertBox" class="alert"></div>
 
-    <!-- RISULTATI -->
     <div id="results" class="card result-card" style="display:none;">
         <label>Inizia la routine alle:</label>
-        <div id="mainTime" class="result-time">--:--</div>
+        <div id="mainTime" class="result-time">--:--</div >
         <div id="summaryText" class="summary-box"></div>
         <div class="timeline" id="timeline"></div>
-    </div>
+    </div >
 </div>
 
 <script>
-    // Caricamento memoria automatica all'avvio
     window.onload = () => {
         const saved = localStorage.getItem('bioSyncData');
         if (saved) {
@@ -160,8 +155,10 @@
             
             const checkboxes = document.querySelectorAll('.supp');
             checkboxes.forEach(cb => {
-                const labelText = cb.parentElement.textContent.trim();
-                if(data.supps && data.supps.some(s => labelText.includes(s))) {
+                // Recuperiamo il testo dell'integratore (es: "Magnesio")
+                const labelText = cb.parentElement.textContent.trim().toUpperCase();
+                // Se negli integratori salvati ne troviamo uno che contiene il nome dell'integratore attuale
+                if(data.supps && data.supps.some(s => labelText.includes(s.toUpperCase()))) {
                     cb.checked = true;
                 }
             });
@@ -176,11 +173,10 @@
         const melDose = parseFloat(document.getElementById('melatoninDose').value);
 
         if (!wakeTimeVal || !currentTimeVal) {
-            alert("Per favore, inserisci sia l'orario della sveglia che l'orario attuale.");
+            alert("Inserire orario sveglia e orario attuale.");
             return;
         }
 
-        // 1. CALCOLO BONUS INTEGRATORI E LATENZA EFFETTIVA
         let supplementsBonus = 0;
         document.querySelectorAll('.supp:checked').forEach(cb => {
             supplementsBonus += parseFloat(cb.getAttribute('data-bonus'));
@@ -189,7 +185,6 @@
 
         const effectiveLatency = Math.max(0, baseLatency - supplementsBonus);
 
-        // 2. CALCOLO TEMPI (BASE MATEMATICA)
         const [wakeH, wakeM] = wakeTimeVal.split(':').map(Number);
         const [currH, currM] = currentTimeVal.split(':').map(Number);
         
@@ -199,12 +194,9 @@
         let wakeDate = new Date();
         wakeDate.setHours(wakeH, wakeM, 0);
 
-        // Inizio Routine = Sveglia - (Cicli + Latenza)
         let routineDate = new Date(wakeDate.getTime() - (totalTimeNeeded * 60000));
-        // Spegnimento Luci = Sveglia - Cicli
         let lightsOffTime = new Date(wakeDate.getTime() - (totalCycleMinutes * 60000));
 
-        // 3. BIO-CHECK (ALERT)
         const alertBox = document.getElementById('alertBox');
         const checkNow = new Date();
         checkNow.setHours(currH, currM, 0);
@@ -220,7 +212,6 @@
             alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia subito.";
         }
 
-        // 4. RENDER DEI RISULTATI
         document.getElementById('results').style.display = 'block';
         document.getElementById('mainTime').innerText = routineDate.toTimeString().slice(0, 5);
         document.getElementById('summaryText').innerText = `${cycleCount} cicli (${totalCycleMinutes}m) + ${effectiveLatency}m latenza effettiva`;
@@ -230,18 +221,17 @@
             <div class="timeline-item">
                 <span class="timeline-time">${routineDate.toTimeString().slice(0, 5)}</span>
                 <span class="timeline-desc">Inizio Routine & Integratori</span>
-            </div>
+            </div >
             <div class="timeline-item">
                 <span class="timeline-time">${lightsOffTime.toTimeString().slice(0, 5)}</span>
                 <span class="timeline-desc">Spegni Luci (Buio Totale)</span>
-            </div>
+            </div >
             <div class="timeline-item">
                 <span class="timeline-time">${wakeTimeVal}</span>
                 <span class="timeline-desc">Sveglia</span>
-            </div>
+            </div >
         `;
 
-        // 5. SALVATAGGIO MEMORIA
         const suppsSelected = [];
         document.querySelectorAll('.supp:checked').forEach(cb => {
             const labelText = cb.parentElement.textContent.trim();
