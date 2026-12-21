@@ -42,7 +42,7 @@
         .input-group { margin-bottom: 15px; }
         label { display: block; font-size: 0.9rem; margin-bottom: 6px; opacity: 0.9; }
         
-        input[type="time"], input[type="number"], input[type="text"] {
+        input[type="time"], input[type="number"] {
             width: 100%;
             padding: 12px;
             border-radius: 8px;
@@ -179,7 +179,6 @@
             <div id="resultTitle" style="font-size: 0.9rem; opacity: 0.8;">Inizia la routine alle:</div>
             <div class="time-big" id="bedTimeDisplay">--:--</div>
             <div id="cycleInfo" style="font-size: 0.9rem;">--</div>
-            
             <div class="timeline" id="timeline"></div>
         </div>
     </div>
@@ -189,12 +188,16 @@
     window.onload = function() {
         const saved = JSON.parse(localStorage.getItem('primalSleepData'));
         if (saved) {
-            document.getElementById('wakeTime').value = saved.wakeTime || "07:00";
+            document.getElementById('wakeTime').value = saved.wakeTime || "";
             document.getElementById('targetCycles').value = saved.targetCycles || 5;
             document.getElementById('baseLatency').value = saved.baseLatency || 20;
             document.getElementById('melatoninDose').value = saved.melatoninDose || 1;
             const checks = document.querySelectorAll('.supp');
-            checks.forEach(c => { if(saved.supplements && saved.supplements[c.id]) c.checked = true; });
+            checks.forEach(c => {
+                if(saved.supplements && saved.supplements[c.id] !== undefined) {
+                    c.checked = saved.supplements[c.id];
+                }
+            });
         }
     };
 
@@ -213,45 +216,43 @@
         const wakeTimeStr = document.getElementById('wakeTime').value;
         const targetCycles = parseInt(document.getElementById('targetCycles').value);
         const currentTimeStr = document.getElementById('currentTime').value;
-        const baseLatency = parseInt(document.getElementById('baseLatency').value);
-        const melDose = parseFloat(document.getElementById('melatoninDose').value);
+        const baseLatency = parseInt(document.getElementById('baseLatency').value) || 0;
+        const melDose = parseFloat(document.getElementById('melatoninDose').value) || 1;
 
         if (!wakeTimeStr) { alert("Inserisci l'ora della sveglia!"); return; }
 
-        // Salvataggio
+        // Salvataggio dati
         const supplementStates = {};
         document.querySelectorAll('.supp').forEach(c => supplementStates[c.id] = c.checked);
         localStorage.setItem('primalSleepData', JSON.stringify({
             wakeTime: wakeTimeStr, targetCycles, baseLatency, melatoninDose, supplements: supplementStates
         }));
 
-        // 1. Calcolo Latenza Effettiva
-        let supplementReduction = 0;
+        // LOGICA CORRETTA LATENZA
+        let reduction = 0;
         document.querySelectorAll('.supp:checked').forEach(s => {
             let effect = parseInt(s.getAttribute('data-effect'));
             if(s.id === 'supp5') effect = effect * (melDose / 1);
-            supplementReduction += effect;
+            reduction += effect;
         });
-        
-        // Correzione Logica: La latenza non può essere inferiore a 0, 
-        // ma gli integratori riducono la latenza base.
-        let effectiveLatency = baseLatency - supplementReduction;
-        if(effectiveLatency < 0) effectiveLatency = 0;
 
-        // 2. Tempi Sonno
+        // La latenza finale è la base meno la riduzione, ma non può scendere sotto 0
+        let finalLatency = baseLatency - reduction;
+        if(finalLatency < 0) finalLatency = 0;
+
+        // Calcoli Tempi
         const sleepMinutes = targetCycles * 90;
         const [wakeH, wakeM] = wakeTimeStr.split(':').map(Number);
         const wakeTotal = wakeH * 60 + wakeM;
 
         const sleepStartTimeMinutes = (wakeTotal - sleepMinutes + 1440) % 1440;
-        const bedTimeMinutes = (sleepStartTimeMinutes - effectiveLatency + 1440) % 1440;
+        const bedTimeMinutes = (sleepStartTimeMinutes - finalLatency + 1440) % 1440;
 
-        // 3. Display
+        // Visualizzazione
         document.getElementById('results').style.display = 'block';
         document.getElementById('bedTimeDisplay').innerText = formatTime(bedTimeMinutes);
-        document.getElementById('cycleInfo').innerText = `${targetCycles} cicli di 90 min + ${effectiveLatency} min latenza`;
+        document.getElementById('cycleInfo').innerText = `${targetCycles} cicli di 90 min + ${finalLatency} min latenza`;
 
-        // 4. Timeline
         const timeline = document.getElementById('timeline');
         timeline.innerHTML = `
             <div class="timeline-item"><strong>${formatTime(bedTimeMinutes)}</strong>: Inizia routine & integratori</div>
@@ -259,20 +260,21 @@
             <div class="timeline-item"><strong>${wakeTimeStr}</strong>: Sveglia</div>
         `;
 
-        // 5. Bio-Check Alert
+        // Alert Bio-Check
         const alertBox = document.getElementById('alertBox');
         if (currentTimeStr) {
             const [currH, currM] = currentTimeStr.split(':').map(Number);
             const currTotal = currH * 60 + currM;
             const timeUntilWake = (wakeTotal - currTotal + 1440) % 1440;
+            const requiredTime = sleepMinutes + finalLatency;
 
-            if (timeUntilWake < (sleepMinutes + effectiveLatency)) {
+            if (timeUntilWake < requiredTime) {
                 alertBox.style.display = 'block';
                 const possibleCycles = Math.floor(timeUntilWake / 90);
                 if (possibleCycles < 1) {
-                    alertBox.innerHTML = "⚠️ <strong>Emergenza:</strong> Tempo insufficiente per un ciclo. Cerca di dormire quanto prima.";
+                    alertBox.innerHTML = "⚠️ <strong style='color:var(--warning)'>Emergenza:</strong> Tempo insufficiente per un ciclo. Dormi subito!";
                 } else {
-                    alertBox.innerHTML = `⚠️ <strong>Debito di sonno:</strong> Non hai tempo per ${targetCycles} cicli. Punta a ${possibleCycles} cicli per minimizzare il danno.`;
+                    alertBox.innerHTML = `⚠️ <strong style='color:var(--warning)'>Debito di sonno:</strong> Non hai tempo per ${targetCycles} cicli. Punta a ${possibleCycles} cicli.`;
                 }
             } else {
                 alertBox.style.display = 'none';
