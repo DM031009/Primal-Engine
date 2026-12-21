@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -114,6 +114,7 @@
 </div>
 
 <script>
+    // Caricamento memoria automatica
     window.onload = () => {
         const saved = localStorage.getItem('bioSyncData');
         if (saved) {
@@ -127,7 +128,8 @@
             const checkboxes = document.querySelectorAll('.supp');
             checkboxes.forEach(cb => {
                 const label = cb.parentElement.textContent.trim();
-                if(data.supps && data.supps.some(s => label.includes(s))) cb.checked = true;
+                // Controlla se il testo del label è incluso nell'array salvato
+                if(data.supps.some(s => label.includes(s))) cb.checked = true;
             });
         }
     };
@@ -141,41 +143,57 @@
 
         if (!wakeTimeVal || !currentTimeVal) return;
 
+        // 1. CALCOLO INTEGRAZIONE E LATENZA
         let supplementsBonus = 0;
         document.querySelectorAll('.supp:checked').forEach(cb => {
             supplementsBonus += parseFloat(cb.getAttribute('data-bonus'));
         });
         
+        // Bonus extra melatonina se dose > 1mg
         if (melDose > 1) supplementsBonus += 2;
+
+        // Latenza effettiva = Latenza base - Bonus integratori (minimo 0)
         const effectiveLatency = Math.max(0, baseLatency - supplementsBonus);
 
+        // 2. CALCOLO TEMPI
         const [wakeH, wakeM] = wakeTimeVal.split(':').map(Number);
         const [currH, currM] = currentTimeVal.split(':').map(Number);
         
         const totalCycleMinutes = cycleCount * 90;
+        // Il tempo totale necessario dal primo step alla sveglia è: 
+        // Cicli + Latenza effettiva
         const totalTimeNeeded = totalCycleMinutes + effectiveLatency;
 
         let wakeDate = new Date();
         wakeDate.setHours(wakeH, wakeM, 0);
 
+        // Inizio Routine: Sveglia - Cicli - Latenza
         let routineDate = new Date(wakeDate.getTime() - (totalTimeNeeded * 60000));
+        
+        // Spegnimento Luci: È il momento in cui inizia la latenza (quindi dopo la routine)
+        // O più semplicemente: Routine inizia -> tempo per integratori/relax -> spegni luci -> latenza -> sonno
+        // Per coerenza con la tua logica: L'app dice quando iniziare la routine.
+        // Spegnimento luci avviene dopo che la routine è iniziata, per lasciare spazio alla latenza.
         let lightsOffTime = new Date(wakeDate.getTime() - (totalCycleMinutes * 60000));
 
+        // 3. BIO-CHECK (ALERT)
         const alertBox = document.getElementById('alertBox');
         const checkNow = new Date();
         checkNow.setHours(currH, currM, 0);
         
+        // Calcoliamo la differenza tra l'orario attuale del check e l'orario di inizio routine
         let diffMinutes = (routineDate - checkNow) / 60000;
         
         alertBox.style.display = 'none';
         if (diffMinutes < 0) {
             alertBox.style.display = 'block';
-            alertBox.innerText = "⚠️ ATTENZIONE: Sei già oltre l'orario ottimale!";
+            alertBox.innerText = "⚠️ ATTENZIONE: Sei già oltre l'orario ottimale per i cicli scelti!";
         } else if (diffMinutes < 30) {
             alertBox.style.display = 'block';
-            alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia subito.";
+            alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia immediatamente.";
         }
 
+        // 4. RENDERING RISULTATI
         document.getElementById('results').style.display = 'block';
         document.getElementById('mainTime').innerText = routineDate.toTimeString().slice(0, 5);
         document.getElementById('summaryText').innerText = `${cycleCount} cicli (${totalCycleMinutes}m) + ${effectiveLatency}m latenza`;
@@ -196,9 +214,12 @@
             </div>
         `;
 
+        // 5. SALVATAGGIO MEMORIA
         const suppsSelected = [];
         document.querySelectorAll('.supp:checked').forEach(cb => {
-            suppsSelected.push(cb.parentElement.textContent.trim().split('\n')[0]); 
+            // Salviamo il testo per il riconoscimento
+            const parent = cb.parentElement;
+            suppsSelected.push(parent.textContent.trim().split('\n')[0]); 
         });
 
         const saveData = {
@@ -212,5 +233,6 @@
         localStorage.setItem('bioSyncData', JSON.stringify(saveData));
     }
 </script>
+
 </body>
 </html>
