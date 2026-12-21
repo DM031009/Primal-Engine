@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bio-Sync Assistant</title>
+    <title>Bio-Sync Pro</title>
     <style>
         :root {
-            --bg: #0f172a;
+            --bg: #020617;
             --card: #1e293b;
+            --card-hover: #334155;
             --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.3);
             --text: #f8fafc;
             --text-dim: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
@@ -21,54 +25,81 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
         }
         .container { width: 100%; max-width: 450px; }
-        h1 { font-size: 1.5rem; text-align: center; color: var(--accent); }
+        h1 { 
+            font-size: 1.8rem; 
+            text-align: center; 
+            color: var(--accent); 
+            text-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 30px;
+        }
         .card {
             background: var(--card);
-            padding: 20px;
-            border-radius: 16px;
+            padding: 24px;
+            border-radius: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
         }
-        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-dim); }
+        label { display: block; margin-bottom: 10px; font-size: 0.85rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
         input[type="time"], input[type="number"], select {
-            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155;
-            background: #0f172a; color: white; font-size: 1rem; box-sizing: border-box; margin-bottom: 15px;
+            width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #334155;
+            background: #0f172a; color: white; font-size: 1.1rem; box-sizing: border-box; margin-bottom: 20px;
+            transition: all 0.2s ease;
         }
-        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
         .checkbox-item {
-            display: flex; align-items: center; background: #334155; padding: 10px;
-            border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+            display: flex; align-items: center; background: #0f172a; padding: 12px;
+            border-radius: 12px; font-size: 0.9rem; cursor: pointer; border: 1px solid #334155;
+            transition: all 0.2s ease;
         }
-        .checkbox-item input { margin-right: 8px; }
+        .checkbox-item:hover { background: var(--card-hover); }
+        .checkbox-item input { margin-right: 10px; accent-color: var(--accent); }
+
         button {
-            width: 100%; padding: 16px; background: var(--accent); border: none;
-            border-radius: 12px; color: #0f172a; font-weight: bold; font-size: 1rem; cursor: pointer;
+            width: 100%; padding: 18px; background: var(--accent); border: none;
+            border-radius: 14px; color: #020617; font-weight: 800; font-size: 1.1rem; 
+            cursor: pointer; transition: all 0.3s ease; margin-top: 10px;
+            box-shadow: 0 4px 15px var(--accent-glow);
         }
-        .result-card { border: 2px solid var(--accent); text-align: center; }
-        .result-time { font-size: 3rem; font-weight: bold; color: var(--accent); margin: 10px 0; }
-        .timeline { text-align: left; margin-top: 20px; position: relative; padding-left: 20px; }
-        .timeline-item { position: relative; padding-bottom: 20px; padding-left: 20px; border-left: 2px solid var(--accent); }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+
+        .result-card { border: 2px solid var(--accent); text-align: center; background: linear-gradient(145deg, #1e293b, #0f172a); }
+        .result-time { font-size: 3.5rem; font-weight: 800; color: var(--accent); margin: 15px 0; letter-spacing: -2px; }
+        .summary-box { background: rgba(56, 189, 248, 0.1); padding: 10px; border-radius: 10px; font-size: 0.9rem; color: var(--accent); margin-bottom: 20px; }
+
+        .timeline { text-align: left; margin-top: 25px; position: relative; padding-left: 25px; }
+        .timeline-item { position: relative; padding-bottom: 25px; padding-left: 25px; border-left: 2px dashed #334155; }
         .timeline-item::before {
             content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px;
-            background: var(--accent); border-radius: 50%;
+            background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent);
         }
-        .timeline-time { font-weight: bold; display: block; }
+        .timeline-time { font-weight: 700; font-size: 1.1rem; display: block; color: var(--text); }
         .timeline-desc { font-size: 0.85rem; color: var(--text-dim); }
-        .alert { background: #7f1d1d; color: #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; display: none; }
+
+        .alert { 
+            background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 16px; 
+            border-radius: 12px; margin-bottom: 20px; font-size: 0.95rem; 
+            border: 1px solid rgba(239, 68, 68, 0.3); display: none; animation: shake 0.5s ease;
+        }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Bio-Sync Assistant</h1>
+    <h1>Bio-Sync Pro</h1>
 
+    <!-- SEZIONE 1: INPUT PRINCIPALI -->
     <div class="card">
         <label>1. Orario Sveglia</label>
         <input type="time" id="wakeTime" value="07:00">
 
-        <label>2. Obiettivo Cicli (90 min l'uno)</label>
+        <label>2. Obiettivo Cicli (90 min)</label>
         <select id="cycleCount">
             <option value="3">3 Cicli (4,5 ore)</option>
             <option value="4">4 Cicli (6 ore)</option>
@@ -80,8 +111,9 @@
         <input type="time" id="currentTime" value="23:00">
     </div>
 
+    <!-- SEZIONE 2: INTEGRATORI -->
     <div class="card">
-        <label>4. Integratori (Riduzione Latenza)</label>
+        <label>4. Integratori (Bonus Latenza)</label>
         <div class="checkbox-group">
             <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Inositolo</label>
             <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Magnesio</label>
@@ -94,27 +126,28 @@
         <input type="number" id="melatoninDose" value="1" step="0.5">
     </div>
 
+    <!-- SEZIONE 3: BIOLOGIA -->
     <div class="card">
         <label>5. Parametri Biologici</label>
         <label>Latenza base (minuti)</label>
         <input type="number" id="baseLatency" value="20">
     </div>
 
-    <button onclick="calculate()">CALCOLA PIANO OTTIMALE</button>
+    <button onclick="calculate()">CALCOLA PIANO OTTIMIZZATO</button>
 
     <div id="alertBox" class="alert"></div>
 
+    <!-- RISULTATI -->
     <div id="results" class="card result-card" style="display:none;">
         <label>Inizia la routine alle:</label>
         <div id="mainTime" class="result-time">--:--</div>
-        <div id="summaryText" style="font-size: 0.9rem; color: var(--text-dim);"></div>
-        
+        <div id="summaryText" class="summary-box"></div>
         <div class="timeline" id="timeline"></div>
     </div>
 </div>
 
 <script>
-    // Caricamento memoria automatica
+    // Caricamento memoria automatica all'avvio
     window.onload = () => {
         const saved = localStorage.getItem('bioSyncData');
         if (saved) {
@@ -127,9 +160,10 @@
             
             const checkboxes = document.querySelectorAll('.supp');
             checkboxes.forEach(cb => {
-                const label = cb.parentElement.textContent.trim();
-                // Controlla se il testo del label è incluso nell'array salvato
-                if(data.supps.some(s => label.includes(s))) cb.checked = true;
+                const labelText = cb.parentElement.textContent.trim();
+                if(data.supps && data.supps.some(s => labelText.includes(s))) {
+                    cb.checked = true;
+                }
             });
         }
     };
@@ -141,39 +175,33 @@
         const baseLatency = parseInt(document.getElementById('baseLatency').value);
         const melDose = parseFloat(document.getElementById('melatoninDose').value);
 
-        if (!wakeTimeVal || !currentTimeVal) return;
+        if (!wakeTimeVal || !currentTimeVal) {
+            alert("Per favore, inserisci sia l'orario della sveglia che l'orario attuale.");
+            return;
+        }
 
-        // 1. CALCOLO INTEGRAZIONE E LATENZA
+        // 1. CALCOLO BONUS INTEGRATORI E LATENZA EFFETTIVA
         let supplementsBonus = 0;
         document.querySelectorAll('.supp:checked').forEach(cb => {
             supplementsBonus += parseFloat(cb.getAttribute('data-bonus'));
         });
-        
-        // Bonus extra melatonina se dose > 1mg
         if (melDose > 1) supplementsBonus += 2;
 
-        // Latenza effettiva = Latenza base - Bonus integratori (minimo 0)
         const effectiveLatency = Math.max(0, baseLatency - supplementsBonus);
 
-        // 2. CALCOLO TEMPI
+        // 2. CALCOLO TEMPI (BASE MATEMATICA)
         const [wakeH, wakeM] = wakeTimeVal.split(':').map(Number);
         const [currH, currM] = currentTimeVal.split(':').map(Number);
         
         const totalCycleMinutes = cycleCount * 90;
-        // Il tempo totale necessario dal primo step alla sveglia è: 
-        // Cicli + Latenza effettiva
         const totalTimeNeeded = totalCycleMinutes + effectiveLatency;
 
         let wakeDate = new Date();
         wakeDate.setHours(wakeH, wakeM, 0);
 
-        // Inizio Routine: Sveglia - Cicli - Latenza
+        // Inizio Routine = Sveglia - (Cicli + Latenza)
         let routineDate = new Date(wakeDate.getTime() - (totalTimeNeeded * 60000));
-        
-        // Spegnimento Luci: È il momento in cui inizia la latenza (quindi dopo la routine)
-        // O più semplicemente: Routine inizia -> tempo per integratori/relax -> spegni luci -> latenza -> sonno
-        // Per coerenza con la tua logica: L'app dice quando iniziare la routine.
-        // Spegnimento luci avviene dopo che la routine è iniziata, per lasciare spazio alla latenza.
+        // Spegnimento Luci = Sveglia - Cicli
         let lightsOffTime = new Date(wakeDate.getTime() - (totalCycleMinutes * 60000));
 
         // 3. BIO-CHECK (ALERT)
@@ -181,32 +209,31 @@
         const checkNow = new Date();
         checkNow.setHours(currH, currM, 0);
         
-        // Calcoliamo la differenza tra l'orario attuale del check e l'orario di inizio routine
         let diffMinutes = (routineDate - checkNow) / 60000;
         
         alertBox.style.display = 'none';
         if (diffMinutes < 0) {
             alertBox.style.display = 'block';
-            alertBox.innerText = "⚠️ ATTENZIONE: Sei già oltre l'orario ottimale per i cicli scelti!";
+            alertBox.innerText = "⚠️ ATTENZIONE: Sei già oltre l'orario ottimale!";
         } else if (diffMinutes < 30) {
             alertBox.style.display = 'block';
-            alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia immediatamente.";
+            alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia subito.";
         }
 
-        // 4. RENDERING RISULTATI
+        // 4. RENDER DEI RISULTATI
         document.getElementById('results').style.display = 'block';
         document.getElementById('mainTime').innerText = routineDate.toTimeString().slice(0, 5);
-        document.getElementById('summaryText').innerText = `${cycleCount} cicli (${totalCycleMinutes}m) + ${effectiveLatency}m latenza`;
+        document.getElementById('summaryText').innerText = `${cycleCount} cicli (${totalCycleMinutes}m) + ${effectiveLatency}m latenza effettiva`;
 
         const timeline = document.getElementById('timeline');
         timeline.innerHTML = `
             <div class="timeline-item">
                 <span class="timeline-time">${routineDate.toTimeString().slice(0, 5)}</span>
-                <span class="timeline-desc">Inizia Routine & Integratori</span>
+                <span class="timeline-desc">Inizio Routine & Integratori</span>
             </div>
             <div class="timeline-item">
                 <span class="timeline-time">${lightsOffTime.toTimeString().slice(0, 5)}</span>
-                <span class="timeline-desc">Spegni Luci / Buio Totale</span>
+                <span class="timeline-desc">Spegni Luci (Buio Totale)</span>
             </div>
             <div class="timeline-item">
                 <span class="timeline-time">${wakeTimeVal}</span>
@@ -217,22 +244,19 @@
         // 5. SALVATAGGIO MEMORIA
         const suppsSelected = [];
         document.querySelectorAll('.supp:checked').forEach(cb => {
-            // Salviamo il testo per il riconoscimento
-            const parent = cb.parentElement;
-            suppsSelected.push(parent.textContent.trim().split('\n')[0]); 
+            const labelText = cb.parentElement.textContent.trim();
+            suppsSelected.push(labelText.split('\n')[0]); 
         });
 
-        const saveData = {
+        localStorage.setItem('bioSyncData', JSON.stringify({
             wakeTime: wakeTimeVal,
             cycleCount: cycleCount.toString(),
             baseLatency: baseLatency,
             melatoninDose: melDose,
             currentTime: currentTimeVal,
             supps: suppsSelected
-        };
-        localStorage.setItem('bioSyncData', JSON.stringify(saveData));
+        }));
     }
 </script>
-
 </body>
 </html>
