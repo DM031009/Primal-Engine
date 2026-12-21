@@ -1,0 +1,17 @@
+{
+  "name": "primal-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Primal Engine - TypeScript core and integration tests",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}
