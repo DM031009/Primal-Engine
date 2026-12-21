@@ -1,22 +1,19 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Primal Sleep Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Sync Assistant</title>
     <style>
         :root {
             --bg: #0f172a;
             --card: #1e293b;
-            --text: #f8fafc;
             --accent: #38bdf8;
-            --warning: #fbbf24;
-            --success: #4ade80;
-            --input-bg: #334155;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
         }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
@@ -24,264 +21,195 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            line-height: 1.5;
         }
-
         .container { width: 100%; max-width: 450px; }
-        h1 { font-size: 1.5rem; text-align: center; color: var(--accent); margin-bottom: 24px; }
-        h3 { font-size: 1.1rem; border-bottom: 1px solid var(--input-bg); padding-bottom: 8px; margin-top: 24px; color: var(--accent); }
-
+        h1 { font-size: 1.5rem; text-align: center; color: var(--accent); }
         .card {
             background: var(--card);
-            padding: 16px;
-            border-radius: 16px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .input-group { margin-bottom: 15px; }
-        label { display: block; font-size: 0.9rem; margin-bottom: 6px; opacity: 0.9; }
-        
-        input[type="time"], input[type="number"] {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: none;
-            background: var(--input-bg);
-            color: white;
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
-
-        .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .check-item {
-            display: flex;
-            align-items: center;
-            background: var(--input-bg);
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-        }
-        .check-item input { margin-right: 8px; width: 18px; height: 18px; }
-
-        .melatonin-row { grid-column: span 2; display: flex; align-items: center; gap: 10px; }
-        .melatonin-row input[type="number"] { width: 60px; padding: 5px; }
-
-        button {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: none;
-            background: var(--accent);
-            color: var(--bg);
-            font-weight: bold;
-            font-size: 1.1rem;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-
-        .btn-now {
-            background: var(--input-bg);
-            color: white;
-            padding: 8px 12px;
-            font-size: 0.75rem;
-            margin-top: 5px;
-            width: auto;
-            border-radius: 6px;
-        }
-
-        #results { margin-top: 24px; display: none; }
-        .result-card {
-            background: linear-gradient(145deg, #1e293b, #0f172a);
-            border: 2px solid var(--accent);
             padding: 20px;
-            border-radius: 20px;
-            text-align: center;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
         }
-
-        .time-big { font-size: 2.5rem; font-weight: bold; color: var(--success); margin: 10px 0; }
-        .timeline { text-align: left; margin-top: 20px; font-size: 0.95rem; }
-        .timeline-item {
-            padding: 10px 0;
-            border-left: 2px solid var(--accent);
-            padding-left: 15px;
-            position: relative;
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-dim); }
+        input[type="time"], input[type="number"], select {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155;
+            background: #0f172a; color: white; font-size: 1rem; box-sizing: border-box; margin-bottom: 15px;
         }
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .checkbox-item {
+            display: flex; align-items: center; background: #334155; padding: 10px;
+            border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+        }
+        .checkbox-item input { margin-right: 8px; }
+        button {
+            width: 100%; padding: 16px; background: var(--accent); border: none;
+            border-radius: 12px; color: #0f172a; font-weight: bold; font-size: 1rem; cursor: pointer;
+        }
+        .result-card { border: 2px solid var(--accent); text-align: center; }
+        .result-time { font-size: 3rem; font-weight: bold; color: var(--accent); margin: 10px 0; }
+        .timeline { text-align: left; margin-top: 20px; position: relative; padding-left: 20px; }
+        .timeline-item { position: relative; padding-bottom: 20px; padding-left: 20px; border-left: 2px solid var(--accent); }
         .timeline-item::before {
-            content: ''; position: absolute; left: -6px; top: 15px;
-            width: 10px; height: 10px; background: var(--accent); border-radius: 50%;
+            content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px;
+            background: var(--accent); border-radius: 50%;
         }
-
-        .alert {
-            background: rgba(251, 191, 36, 0.1);
-            border: 1px solid var(--warning);
-            color: var(--warning);
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
-        }
+        .timeline-time { font-weight: bold; display: block; }
+        .timeline-desc { font-size: 0.85rem; color: var(--text-dim); }
+        .alert { background: #7f1d1d; color: #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Primal Sleep Assistant</h1>
+    <h1>Bio-Sync Assistant</h1>
 
     <div class="card">
-        <h3>1. Obiettivo Sveglia</h3>
-        <div class="input-group">
-            <label>A che ora DEVI svegliarti?</label>
-            <input type="time" id="wakeTime">
-        </div>
-        <div class="input-group">
-            <label>Quanti cicli vuoi fare? (90 min ciascuno)</label>
-            <input type="number" id="targetCycles" value="5" min="1" max="8">
-        </div>
+        <label>1. Orario Sveglia</label>
+        <input type="time" id="wakeTime" value="07:00">
+
+        <label>2. Obiettivo Cicli (90 min l'uno)</label>
+        <select id="cycleCount">
+            <option value="3">3 Cicli (4,5 ore)</option>
+            <option value="4">4 Cicli (6 ore)</option>
+            <option value="5" selected>5 Cicli (7,5 ore)</option>
+            <option value="6">6 Cicli (9 ore)</option>
+        </select>
+
+        <label>3. Orario Attuale (per Bio-Check)</label>
+        <input type="time" id="currentTime" value="23:00">
     </div>
 
     <div class="card">
-        <h3>2. Bio-Check</h3>
-        <div class="input-group">
-            <label>Che ore sono adesso?</label>
-            <input type="time" id="currentTime">
-            <button class="btn-now" onclick="setCurrentTime()">Usa Ora Attuale</button>
+        <label>4. Integratori (Riduzione Latenza)</label>
+        <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Inositolo</label>
+            <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Magnesio</label>
+            <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Glicina</label>
+            <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="5"> Zinco</label>
+            <label class="checkbox-item"><input type="checkbox" class="supp" data-bonus="3"> Melatonina</label>
         </div>
+        
+        <label>Dosaggio Melatonina (mg)</label>
+        <input type="number" id="melatoninDose" value="1" step="0.5">
     </div>
 
     <div class="card">
-        <h3>3. Protocollo Integratori</h3>
-        <div class="checklist">
-            <div class="check-item"><input type="checkbox" class="supp" data-effect="5" id="supp1"> Inositolo</div>
-            <div class="check-item"><input type="checkbox" class="supp" data-effect="10" id="supp2"> Magnesio</div>
-            <div class="check-item"><input type="checkbox" class="supp" data-effect="8" id="supp3"> Glicina</div>
-            <div class="check-item"><input type="checkbox" class="supp" data-effect="10" id="supp4"> Zinco</div>
-            <div class="melatonin-row">
-                <input type="checkbox" class="supp" data-effect="15" id="supp5"> Melatonina 
-                <input type="number" id="melatoninDose" value="1" step="0.5"> mg
-            </div>
-        </div>
+        <label>5. Parametri Biologici</label>
+        <label>Latenza base (minuti)</label>
+        <input type="number" id="baseLatency" value="20">
     </div>
 
-    <div class="card">
-        <h3>4. Parametri Biologici</h3>
-        <div class="input-group">
-            <label>Latenza base (minuti)</label>
-            <input type="number" id="baseLatency" value="20">
-        </div>
-    </div>
+    <button onclick="calculate()">CALCOLA PIANO OTTIMALE</button>
 
-    <button onclick="calculateSleep()">CALCOLA PIANO OTTIMALE</button>
+    <div id="alertBox" class="alert"></div>
 
-    <div id="results">
-        <div id="alertBox" class="alert" style="display:none"></div>
-        <div class="result-card">
-            <div id="resultTitle" style="font-size: 0.9rem; opacity: 0.8;">Inizia la routine alle:</div>
-            <div class="time-big" id="bedTimeDisplay">--:--</div>
-            <div id="cycleInfo" style="font-size: 0.9rem;">--</div>
-            <div class="timeline" id="timeline"></div>
-        </div>
+    <div id="results" class="card result-card" style="display:none;">
+        <label>Inizia la routine alle:</label>
+        <div id="mainTime" class="result-time">--:--</div>
+        <div id="summaryText" style="font-size: 0.9rem; color: var(--text-dim);"></div>
+        
+        <div class="timeline" id="timeline"></div>
     </div>
 </div>
 
 <script>
-    window.onload = function() {
-        const saved = JSON.parse(localStorage.getItem('primalSleepData'));
+    window.onload = () => {
+        const saved = localStorage.getItem('bioSyncData');
         if (saved) {
-            document.getElementById('wakeTime').value = saved.wakeTime || "";
-            document.getElementById('targetCycles').value = saved.targetCycles || 5;
-            document.getElementById('baseLatency').value = saved.baseLatency || 20;
-            document.getElementById('melatoninDose').value = saved.melatoninDose || 1;
-            const checks = document.querySelectorAll('.supp');
-            checks.forEach(c => {
-                if(saved.supplements && saved.supplements[c.id] !== undefined) {
-                    c.checked = saved.supplements[c.id];
-                }
+            const data = JSON.parse(saved);
+            document.getElementById('wakeTime').value = data.wakeTime;
+            document.getElementById('cycleCount').value = data.cycleCount;
+            document.getElementById('baseLatency').value = data.baseLatency;
+            document.getElementById('melatoninDose').value = data.melatoninDose;
+            document.getElementById('currentTime').value = data.currentTime;
+            
+            const checkboxes = document.querySelectorAll('.supp');
+            checkboxes.forEach(cb => {
+                const label = cb.parentElement.textContent.trim();
+                if(data.supps && data.supps.some(s => label.includes(s))) cb.checked = true;
             });
         }
     };
 
-    function setCurrentTime() {
-        const now = new Date();
-        document.getElementById('currentTime').value = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
-    }
+    function calculate() {
+        const wakeTimeVal = document.getElementById('wakeTime').value;
+        const cycleCount = parseInt(document.getElementById('cycleCount').value);
+        const currentTimeVal = document.getElementById('currentTime').value;
+        const baseLatency = parseInt(document.getElementById('baseLatency').value);
+        const melDose = parseFloat(document.getElementById('melatoninDose').value);
 
-    function formatTime(totalMinutes) {
-        const h = Math.floor(totalMinutes / 60) % 24;
-        const m = Math.floor(totalMinutes % 60);
-        return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-    }
+        if (!wakeTimeVal || !currentTimeVal) return;
 
-    function calculateSleep() {
-        const wakeTimeStr = document.getElementById('wakeTime').value;
-        const targetCycles = parseInt(document.getElementById('targetCycles').value);
-        const currentTimeStr = document.getElementById('currentTime').value;
-        const baseLatency = parseInt(document.getElementById('baseLatency').value) || 0;
-        const melDose = parseFloat(document.getElementById('melatoninDose').value) || 1;
-
-        if (!wakeTimeStr) { alert("Inserisci l'ora della sveglia!"); return; }
-
-        // Salvataggio dati
-        const supplementStates = {};
-        document.querySelectorAll('.supp').forEach(c => supplementStates[c.id] = c.checked);
-        localStorage.setItem('primalSleepData', JSON.stringify({
-            wakeTime: wakeTimeStr, targetCycles, baseLatency, melatoninDose, supplements: supplementStates
-        }));
-
-        // LOGICA CORRETTA LATENZA
-        let reduction = 0;
-        document.querySelectorAll('.supp:checked').forEach(s => {
-            let effect = parseInt(s.getAttribute('data-effect'));
-            if(s.id === 'supp5') effect = effect * (melDose / 1);
-            reduction += effect;
+        let supplementsBonus = 0;
+        document.querySelectorAll('.supp:checked').forEach(cb => {
+            supplementsBonus += parseFloat(cb.getAttribute('data-bonus'));
         });
+        
+        if (melDose > 1) supplementsBonus += 2;
+        const effectiveLatency = Math.max(0, baseLatency - supplementsBonus);
 
-        // La latenza finale è la base meno la riduzione, ma non può scendere sotto 0
-        let finalLatency = baseLatency - reduction;
-        if(finalLatency < 0) finalLatency = 0;
+        const [wakeH, wakeM] = wakeTimeVal.split(':').map(Number);
+        const [currH, currM] = currentTimeVal.split(':').map(Number);
+        
+        const totalCycleMinutes = cycleCount * 90;
+        const totalTimeNeeded = totalCycleMinutes + effectiveLatency;
 
-        // Calcoli Tempi
-        const sleepMinutes = targetCycles * 90;
-        const [wakeH, wakeM] = wakeTimeStr.split(':').map(Number);
-        const wakeTotal = wakeH * 60 + wakeM;
+        let wakeDate = new Date();
+        wakeDate.setHours(wakeH, wakeM, 0);
 
-        const sleepStartTimeMinutes = (wakeTotal - sleepMinutes + 1440) % 1440;
-        const bedTimeMinutes = (sleepStartTimeMinutes - finalLatency + 1440) % 1440;
+        let routineDate = new Date(wakeDate.getTime() - (totalTimeNeeded * 60000));
+        let lightsOffTime = new Date(wakeDate.getTime() - (totalCycleMinutes * 60000));
 
-        // Visualizzazione
+        const alertBox = document.getElementById('alertBox');
+        const checkNow = new Date();
+        checkNow.setHours(currH, currM, 0);
+        
+        let diffMinutes = (routineDate - checkNow) / 60000;
+        
+        alertBox.style.display = 'none';
+        if (diffMinutes < 0) {
+            alertBox.style.display = 'block';
+            alertBox.innerText = "⚠️ ATTENZIONE: Sei già oltre l'orario ottimale!";
+        } else if (diffMinutes < 30) {
+            alertBox.style.display = 'block';
+            alertBox.innerText = "⚠️ ATTENZIONE: Tempo critico! Inizia subito.";
+        }
+
         document.getElementById('results').style.display = 'block';
-        document.getElementById('bedTimeDisplay').innerText = formatTime(bedTimeMinutes);
-        document.getElementById('cycleInfo').innerText = `${targetCycles} cicli di 90 min + ${finalLatency} min latenza`;
+        document.getElementById('mainTime').innerText = routineDate.toTimeString().slice(0, 5);
+        document.getElementById('summaryText').innerText = `${cycleCount} cicli (${totalCycleMinutes}m) + ${effectiveLatency}m latenza`;
 
         const timeline = document.getElementById('timeline');
         timeline.innerHTML = `
-            <div class="timeline-item"><strong>${formatTime(bedTimeMinutes)}</strong>: Inizia routine & integratori</div>
-            <div class="timeline-item"><strong>${formatTime(sleepStartTimeMinutes)}</strong>: Spegni luci / Buio totale</div>
-            <div class="timeline-item"><strong>${wakeTimeStr}</strong>: Sveglia</div>
+            <div class="timeline-item">
+                <span class="timeline-time">${routineDate.toTimeString().slice(0, 5)}</span>
+                <span class="timeline-desc">Inizia Routine & Integratori</span>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-time">${lightsOffTime.toTimeString().slice(0, 5)}</span>
+                <span class="timeline-desc">Spegni Luci / Buio Totale</span>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-time">${wakeTimeVal}</span>
+                <span class="timeline-desc">Sveglia</span>
+            </div>
         `;
 
-        // Alert Bio-Check
-        const alertBox = document.getElementById('alertBox');
-        if (currentTimeStr) {
-            const [currH, currM] = currentTimeStr.split(':').map(Number);
-            const currTotal = currH * 60 + currM;
-            const timeUntilWake = (wakeTotal - currTotal + 1440) % 1440;
-            const requiredTime = sleepMinutes + finalLatency;
+        const suppsSelected = [];
+        document.querySelectorAll('.supp:checked').forEach(cb => {
+            suppsSelected.push(cb.parentElement.textContent.trim().split('\n')[0]); 
+        });
 
-            if (timeUntilWake < requiredTime) {
-                alertBox.style.display = 'block';
-                const possibleCycles = Math.floor(timeUntilWake / 90);
-                if (possibleCycles < 1) {
-                    alertBox.innerHTML = "⚠️ <strong style='color:var(--warning)'>Emergenza:</strong> Tempo insufficiente per un ciclo. Dormi subito!";
-                } else {
-                    alertBox.innerHTML = `⚠️ <strong style='color:var(--warning)'>Debito di sonno:</strong> Non hai tempo per ${targetCycles} cicli. Punta a ${possibleCycles} cicli.`;
-                }
-            } else {
-                alertBox.style.display = 'none';
-            }
-        }
-        
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        const saveData = {
+            wakeTime: wakeTimeVal,
+            cycleCount: cycleCount.toString(),
+            baseLatency: baseLatency,
+            melatoninDose: melDose,
+            currentTime: currentTimeVal,
+            supps: suppsSelected
+        };
+        localStorage.setItem('bioSyncData', JSON.stringify(saveData));
     }
 </script>
 </body>
