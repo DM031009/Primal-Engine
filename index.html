@@ -1,20 +1,736 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Primal Engine App</title>
-    <style>
-        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; text-align: center; }
-        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        button { background: #2ecc71; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; margin-top: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#183c2e">
+<title>Primal Engine | Sleep Optimization</title>
+<style>
+:root {
+  --bg: #f3f0e7;
+  --card: #fffdf7;
+  --green: #183c2e;
+  --green2: #315b43;
+  --earth: #a87950;
+  --text: #26352c;
+  --muted: #788276;
+  --border: #dedfd3;
+  --warning: #a34e32;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 20px 16px 50px;
+}
+.container {
+  max-width: 520px;
+  margin: auto;
+}
+header {
+  padding: 25px 5px;
+}
+.logo {
+  color: var(--green2);
+  font-size: 12px;
+  letter-spacing: 4px;
+  font-weight: 800;
+}
+h1 {
+  font-size: 34px;
+  color: var(--green);
+  margin: 12px 0 5px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 5px 20px rgba(30,50,35,.04);
+}
+h2 {
+  font-size: 17px;
+  color: var(--green);
+  margin: 0 0 18px;
+}
+.field {
+  margin-bottom: 17px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+input, select {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f8f7f1;
+  color: var(--text);
+  font-size: 16px;
+}
+button {
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 750;
+}
+.generate {
+  width: 100%;
+  padding: 18px;
+  background: var(--green);
+  color: white;
+  border-radius: 12px;
+  letter-spacing: .5px;
+  margin-top: 5px;
+}
+.generate:active {
+  background: var(--green2);
+  transform: scale(.99);
+}
+.result {
+  display: none;
+}
+.result.show {
+  display: block;
+}
+.result-main {
+  background: var(--green);
+  color: white;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+.result-main small {
+  color: #c3d4c7;
+}
+.result-time {
+  font-size: 35px;
+  font-weight: 800;
+  margin: 5px 0 14px;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.result-item {
+  background: #f3f1e9;
+  padding: 14px;
+  border-radius: 11px;
+}
+.result-item small {
+  color: var(--muted);
+  display: block;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.result-item strong {
+  color: var(--green);
+  font-size: 19px;
+}
+.score {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--green);
+}
+.bar {
+  height: 8px;
+  background: #e4e6dc;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--green2);
+  width: 0;
+  transition: width .4s;
+}
+.warning {
+  background: #f8e9df;
+  border-left: 4px solid var(--warning);
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-top: 12px;
+  color: #743d2b;
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.steps li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.steps li:last-child {
+  border-bottom: none;
+}
+.steps strong {
+  color: var(--green);
+}
+footer {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  padding: 20px 10px;
+  line-height: 1.6;
+}
+</style>
 </head>
 <body>
-    <div class="card">
-        <h1>Primal Engine</h1>
-        <p>Il tuo copilota biologico è quasi pronto.</p>
-        <button onclick="alert('Il motore sta caricando...')">Prova l'App</button>
+<div class="container">
+<header>
+  <div class="logo">PRIMAL ENGINE</div>
+  <h1>Sleep Optimization</h1>
+  <p class="subtitle">Il tuo ritmo biologico, anche quando lavori su turni.</p>
+</header>
+<section class="card">
+  <h2>Configurazione del turno</h2>
+  <div class="field">
+    <label for="habitualWake">Ora di sveglia abituale</label>
+    <input type="time" id="habitualWake" value="07:00">
+  </div>
+  <div class="field">
+    <label for="shiftStart">Ora di inizio turno</label>
+    <input type="time" id="shiftStart" value="22:00">
+  </div>
+  <div class="field">
+    <label for="shiftDuration">Durata del turno (ore)</label>
+    <input type="number" id="shiftDuration" min="1" max="16" step=".5" value="8">
+  </div>
+  <div class="field">
+    <label for="priority">Priorità principale</label>
+    <select id="priority">
+      <option value="sleep">Durata del sonno</option>
+      <option value="circadian">Ritmo circadiano</option>
+    </select>
+  </div>
+  <h2 style="margin-top:25px">Parametri biologici e logistici</h2>
+  <div class="field">
+    <label for="targetSleep">Sonno desiderato (ore)</label>
+    <input type="number" id="targetSleep" min="6" max="12" step=".5" value="7.5">
+  </div>
+  <div class="field">
+    <label for="latency">Latenza del sonno (minuti)</label>
+    <input type="number" id="latency" min="5" max="90" value="25">
+  </div>
+  <div class="field">
+    <label for="commute">Tragitto casa-lavoro (minuti)</label>
+    <input type="number" id="commute" min="0" max="180" value="30">
+  </div>
+  <div class="field">
+    <label for="prep">Preparazione per il lavoro (minuti)</label>
+    <input type="number" id="prep" min="0" max="180" value="45">
+  </div>
+  <div class="field">
+    <label for="winddown">Finestra di decompressione (minuti)</label>
+    <select id="winddown">
+      <option value="60">60 minuti</option>
+      <option value="75" selected>75 minuti</option>
+      <option value="90">90 minuti</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="buffer">Buffer di sicurezza (minuti)</label>
+    <input type="number" id="buffer" min="0" max="60" value="15">
+  </div>
+  <button class="generate" id="generate">
+    GENERA PIANO OTTIMALE
+  </button>
+</section>
+<section class="card result" id="result" aria-live="polite">
+  <h2>Il tuo piano di sonno</h2>
+  <div class="result-main">
+    <small>ORARIO CONSIGLIATO PER ANDARE A LETTO</small>
+    <div class="result-time" id="bedtime">--:--</div>
+    <small>Inizio della finestra di riposo notturno</small>
+  </div>
+  <div class="result-grid">
+    <div class="result-item">
+      <small>Inizio routine</small>
+      <strong id="routine">--:--</strong>
     </div>
+    <div class="result-item">
+      <small>Buio totale</small>
+      <strong id="dark">--:--</strong>
+    </div>
+    <div class="result-item">
+      <small>Addormentamento stimato</small>
+      <strong id="onset">--:--</strong>
+    </div>
+    <div class="result-item">
+      <small>Ora sveglia</small>
+      <strong id="wake">--:--</strong>
+    </div>
+    <div class="result-item">
+      <small>Durata stimata</small>
+      <strong id="duration">--</strong>
+    </div>
+    <div class="result-item">
+      <small>Cicli indicativi</small>
+      <strong id="cycles">--</strong>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+    <label>Qualità complessiva del piano</label>
+    <div class="score" id="score">--/100</div>
+    <div class="bar">
+      <div class="bar-fill" id="scoreBar"></div>
+    </div>
+  </div>
+  <div id="warnings"></div>
+  <h2 style="margin-top:25px">Preparazione al sonno</h2>
+  <ul class="steps" id="steps"></ul>
+</section>
+<footer>
+  PRIMAL ENGINE · SLEEP OPTIMIZATION
+  <br><br>
+  Modello matematico semplificato a scopo informativo.
+  I cicli di 90 minuti sono un'approssimazione, non una durata biologica fissa.
+  Il punteggio non rappresenta una misura clinica del sonno.
+</footer>
+</div>
+<script>
+"use strict";
+/* =========================================
+   PRIMAL ENGINE
+   Single-file JavaScript implementation
+========================================= */
+const MINUTES_PER_DAY = 1440;
+const CYCLE_MINUTES = 90;
+const STEP_MINUTES = 15;
+const MINIMUM_SLEEP = 360;
+/* =========================================
+   UTILITIES
+========================================= */
+function timeToMinutes(value) {
+  if (!value || !/^\d{2}:\d{2}$/.test(value)) {
+    throw new Error("Inserisci un orario valido.");
+  }
+  const [hours, minutes] = value.split(":").map(Number);
+  if (hours > 23 || minutes > 59) {
+    throw new Error("Orario non valido.");
+  }
+  return hours * 60 + minutes;
+}
+function formatTime(minutes) {
+  const normalized =
+    ((Math.round(minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY)
+    % MINUTES_PER_DAY;
+  const h = Math.floor(normalized / 60);
+  const m = normalized % 60;
+  return String(h).padStart(2, "0") + ":" +
+         String(m).padStart(2, "0");
+}
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+function circularDistance(a, b) {
+  const d = Math.abs(a - b) % MINUTES_PER_DAY;
+  return Math.min(d, MINUTES_PER_DAY - d);
+}
+/* =========================================
+   PROCESS S
+   Homeostatic sleep pressure
+   Simplified two-process exponential model.
+========================================= */
+function homeostaticPressure(
+  hoursAwake,
+  hoursAsleep = 0,
+  profile = {}
+) {
+  const tauWake = profile.tauWake || 18.2;
+  const tauSleep = profile.tauSleep || 4.2;
+  const awakePressure =
+    1 - Math.exp(-Math.max(0, hoursAwake) / tauWake);
+  const dissipatedPressure =
+    Math.exp(-Math.max(0, hoursAsleep) / tauSleep);
+  return clamp(
+    awakePressure * dissipatedPressure,
+    0,
+    1
+  );
+}
+/* =========================================
+   PROCESS C
+   Circadian signal
+   The habitual wake time is used as a
+   behavioral phase anchor.
+   This is an approximation, not a measured
+   biological circadian phase.
+========================================= */
+function calculateCircadianSignal(
+  clockMinutes,
+  habitualWakeMinutes
+) {
+  const phase =
+    habitualWakeMinutes / 60;
+  const time =
+    clockMinutes / 60;
+  return Math.cos(
+    2 * Math.PI * (time - phase) / 24
+  );
+}
+function calculateSleepPropensity(signal) {
+  return clamp((1 - signal) / 2, 0, 1);
+}
+function calculateCircadianAlignment(
+  sleepOnset,
+  habitualWake
+) {
+  // Approximate sleep onset anchor:
+  // 8 hours before habitual waking.
+  const biologicalSleepOnset =
+    (habitualWake - 480 + MINUTES_PER_DAY)
+    % MINUTES_PER_DAY;
+  const distance =
+    circularDistance(
+      sleepOnset,
+      biologicalSleepOnset
+    );
+  return Math.exp(
+    -Math.pow(distance / 240, 2)
+  );
+}
+/* =========================================
+   HARD CONSTRAINTS
+========================================= */
+function calculateMaximumWakeTime(request) {
+  return (
+    request.shiftStart -
+    request.commuteMinutes -
+    request.prepMinutes -
+    request.safetyBufferMinutes
+  );
+}
+/* =========================================
+   CANDIDATE GENERATOR
+========================================= */
+function generateSleepCandidates(request) {
+  const candidates = [];
+  const maxWake =
+    calculateMaximumWakeTime(request);
+  const target =
+    request.targetSleepMinutes;
+  const minimum =
+    request.minimumSleepMinutes;
+  const priority =
+    request.priority;
+  if (target < minimum) {
+    throw new Error(
+      "Il target di sonno è inferiore al minimo consentito."
+    );
+  }
+  // Explore wake times backwards from the
+  // maximum safe waking time.
+  for (
+    let wake = maxWake;
+    wake >= maxWake - 180;
+    wake -= STEP_MINUTES
+  ) {
+    for (
+      let duration = target;
+      duration >= minimum;
+      duration -= STEP_MINUTES
+    ) {
+      const onset = wake - duration;
+      const bed =
+        onset - request.latencyMinutes;
+      const routine =
+        bed - request.windDownMinutes;
+      if (wake > maxWake) continue;
+      if (duration < minimum) continue;
+      const sleepSatisfaction =
+        Math.min(1, duration / target);
+      const circadianAlignment =
+        calculateCircadianAlignment(
+          ((onset % MINUTES_PER_DAY) + MINUTES_PER_DAY)
+            % MINUTES_PER_DAY,
+          request.habitualWake
+        );
+      const wakeRegularity =
+        Math.exp(
+          -circularDistance(
+            ((wake % MINUTES_PER_DAY) + MINUTES_PER_DAY)
+              % MINUTES_PER_DAY,
+            request.habitualWake
+          ) / 240
+        );
+      const scheduleCompliance =
+        clamp(wakeRegularity, 0, 1);
+      let weights;
+      if (priority === "circadian") {
+        weights = {
+          sleep: 0.1,
+          circadian: 0.8,
+          schedule: 0.1
+        };
+      } else {
+        weights = {
+          sleep: 0.8,
+          circadian: 0.1,
+          schedule: 0.1
+        };
+      }
+      const quality =
+        weights.sleep * sleepSatisfaction +
+        weights.circadian * circadianAlignment +
+        weights.schedule * scheduleCompliance;
+      candidates.push({
+        bed,
+        onset,
+        wake,
+        routine,
+        duration,
+        sleepSatisfaction,
+        circadianAlignment,
+        scheduleCompliance,
+        quality
+      });
+    }
+  }
+  return candidates;
+}
+/* =========================================
+   OPTIMIZATION ENGINE
+========================================= */
+function generateOptimalPlan(request) {
+  const maxWake =
+    calculateMaximumWakeTime(request);
+  if (maxWake <= 0) {
+    throw new Error(
+      "Non è possibile rispettare i vincoli del turno. Controlla gli orari."
+    );
+  }
+  if (request.targetSleepMinutes < MINIMUM_SLEEP) {
+    throw new Error(
+      "Il sonno desiderato è inferiore al minimo di sicurezza impostato."
+    );
+  }
+  const candidates =
+    generateSleepCandidates(request);
+  if (!candidates.length) {
+    throw new Error(
+      "Nessun piano disponibile con i vincoli inseriti."
+    );
+  }
+  candidates.sort(
+    (a, b) => b.quality - a.quality
+  );
+  const best = candidates[0];
+  return {
+    ...best,
+    maxWake,
+    quality: clamp(best.quality, 0, 1)
+  };
+}
+/* =========================================
+   USER INPUT
+========================================= */
+function readRequest() {
+  const habitualWake =
+    timeToMinutes(
+      document.getElementById("habitualWake").value
+    );
+  const shiftStart =
+    timeToMinutes(
+      document.getElementById("shiftStart").value
+    );
+  const shiftDuration =
+    Number(
+      document.getElementById("shiftDuration").value
+    );
+  const targetSleep =
+    Number(
+      document.getElementById("targetSleep").value
+    );
+  const latency =
+    Number(
+      document.getElementById("latency").value
+    );
+  const commute =
+    Number(
+      document.getElementById("commute").value
+    );
+  const prep =
+    Number(
+      document.getElementById("prep").value
+    );
+  const wind =
+    Number(
+      document.getElementById("winddown").value
+    );
+  const buffer =
+    Number(
+      document.getElementById("buffer").value
+    );
+  const priority =
+    document.getElementById("priority").value;
+  const values = [
+    shiftDuration,
+    targetSleep,
+    latency,
+    commute,
+    prep,
+    wind,
+    buffer
+  ];
+  if (values.some(v => !Number.isFinite(v) || v < 0)) {
+    throw new Error(
+      "Controlla i valori inseriti: non possono essere negativi."
+    );
+  }
+  if (shiftDuration < 1 || shiftDuration > 16) {
+    throw new Error("Durata del turno non valida.");
+  }
+  if (targetSleep < 6 || targetSleep > 12) {
+    throw new Error("Il sonno desiderato deve essere tra 6 e 12 ore.");
+  }
+  if (latency > 90 || commute > 180 || prep > 180 || buffer > 60) {
+    throw new Error("Uno dei parametri supera il limite consentito.");
+  }
+  return {
+    habitualWake,
+    shiftStart,
+    shiftDuration,
+    targetSleepMinutes: targetSleep * 60,
+    latencyMinutes: latency,
+    commuteMinutes: commute,
+    prepMinutes: prep,
+    windDownMinutes: wind,
+    safetyBufferMinutes: buffer,
+    minimumSleepMinutes: MINIMUM_SLEEP,
+    priority
+  };
+}
+/* =========================================
+   RESULT RENDERING
+========================================= */
+function renderPlan(plan, request) {
+  const el = id => document.getElementById(id);
+  el("bedtime").textContent =
+    formatTime(plan.bed);
+  el("routine").textContent =
+    formatTime(plan.routine);
+  el("dark").textContent =
+    formatTime(plan.bed);
+  el("onset").textContent =
+    formatTime(plan.onset);
+  el("wake").textContent =
+    formatTime(plan.wake);
+  el("duration").textContent =
+    (plan.duration / 60).toFixed(2) + " ore";
+  el("cycles").textContent =
+    (plan.duration / CYCLE_MINUTES).toFixed(1);
+  const score =
+    Math.round(plan.quality * 100);
+  el("score").textContent =
+    score + "/100";
+  el("scoreBar").style.width =
+    score + "%";
+  const warnings = [];
+  if (plan.duration < request.targetSleepMinutes) {
+    warnings.push(
+      "Il sonno disponibile è inferiore al target desiderato. Il sistema ha rispettato i vincoli lavorativi."
+    );
+  }
+  if (plan.duration < 420) {
+    warnings.push(
+      "Il piano prevede meno di 7 ore di sonno. Valuta se puoi modificare gli orari o aumentare la finestra di recupero."
+    );
+  }
+  const maxWake =
+    calculateMaximumWakeTime(request);
+  if (plan.wake >= maxWake) {
+    warnings.push(
+      "La sveglia è vicina al limite massimo consentito. Mantieni il buffer di sicurezza."
+    );
+  }
+  el("warnings").innerHTML =
+    warnings.map(w =>
+      `<div class="warning">${w}</div>`
+    ).join("");
+  const steps = [
+    [
+      plan.routine - 60,
+      "Riduci l'esposizione alla luce intensa. Attiva il filtro luce blu."
+    ],
+    [
+      plan.routine,
+      "Inizia la routine: abbassa le luci e rallenta le attività."
+    ],
+    [
+      plan.routine + 20,
+      "Evita schermi e attività stimolanti."
+    ],
+    [
+      plan.bed,
+      "Buio totale: camera silenziosa e fresca."
+    ],
+    [
+      plan.onset,
+      "Addormentamento stimato."
+    ],
+    [
+      plan.wake,
+      "Sveglia: cerca esposizione alla luce naturale."
+    ]
+  ];
+  el("steps").innerHTML =
+    steps.map(([time, description]) =>
+      `<li><strong>${formatTime(time)}</strong><br>${description}</li>`
+    ).join("");
+  el("result").classList.add("show");
+  el("result").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+/* =========================================
+   MAIN EVENT
+========================================= */
+document
+  .getElementById("generate")
+  .addEventListener("click", () => {
+    const result =
+      document.getElementById("result");
+    const warnings =
+      document.getElementById("warnings");
+    result.classList.remove("show");
+    try {
+      const request = readRequest();
+      const plan =
+        generateOptimalPlan(request);
+      renderPlan(plan, request);
+    } catch (error) {
+      result.classList.add("show");
+      warnings.innerHTML =
+        `<div class="warning">${error.message}</div>`;
+      document.getElementById("bedtime").textContent = "--:--";
+      document.getElementById("routine").textContent = "--:--";
+      document.getElementById("dark").textContent = "--:--";
+      document.getElementById("onset").textContent = "--:--";
+      document.getElementById("wake").textContent = "--:--";
+      document.getElementById("duration").textContent = "--";
+      document.getElementById("cycles").textContent = "--";
+      document.getElementById("score").textContent = "--/100";
+      document.getElementById("scoreBar").style.width = "0";
+    }
+  });
+</script>
 </body>
 </html>
