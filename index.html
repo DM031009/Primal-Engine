@@ -222,16 +222,20 @@
         const supplementStates = {};
         document.querySelectorAll('.supp').forEach(c => supplementStates[c.id] = c.checked);
         localStorage.setItem('primalSleepData', JSON.stringify({
-            wakeTime: wakeTimeStr, targetCycles, baseLatency, melatoninDose: melDose, supplements: supplementStates
+            wakeTime: wakeTimeStr, targetCycles, baseLatency, melatoninDose, supplements: supplementStates
         }));
 
-        // 1. Calcolo Latenza
-        let effectiveLatency = baseLatency;
+        // 1. Calcolo Latenza Effettiva
+        let supplementReduction = 0;
         document.querySelectorAll('.supp:checked').forEach(s => {
             let effect = parseInt(s.getAttribute('data-effect'));
             if(s.id === 'supp5') effect = effect * (melDose / 1);
-            effectiveLatency -= effect;
+            supplementReduction += effect;
         });
+        
+        // Correzione Logica: La latenza non può essere inferiore a 0, 
+        // ma gli integratori riducono la latenza base.
+        let effectiveLatency = baseLatency - supplementReduction;
         if(effectiveLatency < 0) effectiveLatency = 0;
 
         // 2. Tempi Sonno
