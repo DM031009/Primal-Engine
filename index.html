@@ -73,48 +73,27 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-        }
-        .integratori-section {
-            background: #334155;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 10px;
-        }
-        .check-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
-        .check-item:last-child { margin-bottom: 0; }
-        input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
-        .alert {
-            padding: 12px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 600;
-            display: none;
-        }
-        .alert-warning { background: rgba(251, 191, 36, 0.2); color: var(--warning); border: 1px solid var(--warning); }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid #334155;
-        }
-        .result-item:last-child { border-bottom: none; }
-        .highlight { color: var(--accent); font-weight: 600; }
-        .footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 10px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="card">
-            <h1>Bio-Assistant Pro v3</h1>
-            <div id="currentTime" class="time-display">00:00:00</div>
-            <div id="bioCheck" class="bio-check">Sincronizzazione in corso...</div>
-        </div>
+
+<div class="integratori-section">
+                <label>Protocollo Integratori (Latenza ↓)</label>
+                <div class="check-item">
+                    <input type="checkbox" id="intInositolo" class="integ-check" onchange="calculatePlan()">
+                    <span>Inositolo</span>
+                </div >
+                <div class="check-item">
+                    <input type="checkbox" id="intMagnesio" class="integ-check" onchange="calculatePlan()">
+                    <span>Magnesio</span>
+                </div >
+                <div class="check-item">
+                    <input type="checkbox" id="intGlicina" class="integ-check" onchange="calculatePlan()">
+                    <span>Glicina</span>
+                </div >
+                <div class="check-item">
+                    <input type="checkbox" id="intMelatonina" class="integ-check" onchange="calculatePlan()">
+                    <span>Melatonina</span>
+                </div >
+            </div>
+
 
         <div class="card">
             <h3>Parametri Biologici</h3>
@@ -198,12 +177,18 @@
         const cycles = parseInt(document.getElementById('sleepCycles').value);
         let latency = parseInt(document.getElementById('baseLatency').value);
 
-        // Applica riduzione latenza per integratori
-        const mag = document.getElementById('intMagnesio');
-        const mel = document.getElementById('intMelatonina');
+        // CALCOLO DINAMICO RIDUZIONE LATENZA
+        // Ogni integratore selezionato toglie 5 minuti alla latenza base
+        const integratori = ['intInositolo', 'intMagnesio', 'intGlicina', 'intMelatonina'];
         
-        if (mag && mag.checked) latency -= 5;
-        if (mel && mel.checked) latency -= 5;
+        integratori.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.checked) {
+                latency -= 5;
+            }
+        });
+
+        // Impediamo che la latenza diventi negativa
         if (latency < 0) latency = 0;
 
         document.getElementById('resLatency').textContent = `${latency} min`;
@@ -213,22 +198,14 @@
         let routineStart = new Date();
         routineStart.setHours(wakeH, wakeM, 0);
         
-        // Sottrai il tempo di sonno
+        // Sottraiamo il tempo di sonno e la latenza calcolata
         routineStart.setMinutes(routineStart.getMinutes() - totalSleepMinutes - latency);
-        
-        // Orario inizio routine (quando devi iniziare a prepararti)
-        let startDateTime = new Date(routineStart);
-        // Per l'interfaccia vogliamo l'ora in cui iniziare la routine (prima di dormire)
-        // In realtà la routine inizia "X" minuti prima di mettersi a letto. 
-        // La latenza è il tempo per addormentarsi.
-        // Quindi l'ora di inizio routine è (Sveglia - Sonno - Latenza)
         
         const startH = String(routineStart.getHours()).padStart(2, '0');
         const startM = String(routineStart.getMinutes()).padStart(2, '0');
         document.getElementById('resStart').textContent = `${startH}:${startM}`;
 
-        // Fine luce blu: (Inizio Routine - Latenza) è un modo approssimativo, 
-        // usiamo: Inizio Routine meno la latenza = momento di spegnere tutto.
+        // Calcolo fine luce blu (momento in cui iniziare a rilassarsi)
         let blueLight = new Date(routineStart.getTime() - (latency * 60000));
         const blueH = String(blueLight.getHours()).padStart(2, '0');
         const blueM = String(blueLight.getMinutes()).padStart(2, '0');
@@ -238,13 +215,14 @@
         const now = new Date();
         const alertBox = document.getElementById('warningAlert');
         
-        // L'avviso appare solo se l'ora attuale è DOPO l'ora di inizio routine
+        // L'avviso appare solo se l'ora attuale ha superato l'orario di inizio routine
         if (now > routineStart) {
             alertBox.style.display = 'block';
         } else {
             alertBox.style.display = 'none';
         }
     }
+
 
     // Inizializza all'avvio
     window.onload = calculatePlan;
