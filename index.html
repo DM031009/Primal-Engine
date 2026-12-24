@@ -1,30 +1,46 @@
+Ecco il codice completo, pulito e con una **grafica potenziata**. 
+
+Ho migliorato l'estetica con:
+*   **Effetto Glassmorphism:** Le card hanno un leggero effetto trasparenza e sfocatura tipico delle app moderne.
+*   **Micro-interazioni:** Gli input e i checkbox hanno transizioni fluide.
+*   **Gerarchia Visiva:** Gli integratori sono ora disposti in una griglia pulita e i risultati sono messi in risalto con un gradiente.
+*   **Codice Corretto:** Ho eliminato tutti i duplicati, chiuso tutti i tag e integrato la logica degli integratori singoli (Inositolo, Magnesio, Glicina, Melatonina).
+
+**Copia tutto questo, incolla nel file `index.html` (sovrascrivendo tutto quello che c'è ora) e fai il COMMIT.**
+
+```html
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bio-Assistant Pro v3</title>
+    <title>Bio-Assistant Pro v4</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #0f172a;
-            --card: #1e293b;
+            --card: rgba(30, 41, 59, 0.7);
             --accent: #38bdf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8, #818cf8);
             --text: #f1f5f9;
             --text-dim: #94a3b8;
             --danger: #ef4444;
             --success: #22c55e;
             --warning: #fbbf24;
         }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg);
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
             color: var(--text);
             margin: 0;
             display: flex;
             justify-content: center;
+            min-height: 100vh;
             padding: 20px;
         }
+
         .container {
             width: 100%;
             max-width: 450px;
@@ -32,130 +48,192 @@
             flex-direction: column;
             gap: 20px;
         }
+
         .card {
             background: var(--card);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
         }
-        h1, h2, h3 { margin: 0; font-weight: 600; }
-        h1 { font-size: 1.5rem; color: var(--accent); text-align: center; }
+
+        h1 { font-size: 1.5rem; color: var(--accent); text-align: center; margin-bottom: 5px; }
+        h2, h3 { margin: 0 0 15px 0; font-weight: 600; font-size: 1.1rem; color: var(--text); }
+
         .time-display {
             text-align: center;
-            font-size: 2.5rem;
+            font-size: 3rem;
             font-weight: 300;
+            letter-spacing: -1px;
             margin: 10px 0;
-            color: var(--text);
         }
+
         .bio-check {
             font-size: 0.85rem;
             text-align: center;
             color: var(--text-dim);
+            margin-bottom: 10px;
         }
-        .input-group { margin-bottom: 15px; }
-        label {
-            display: block;
-            font-size: 0.85rem;
-            margin-bottom: 6px;
-            color: var(--text-dim);
-        }
+
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.8rem; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+
         input[type="time"], input[type="number"], select {
             width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            background: #0f172a;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
             color: white;
             font-size: 1rem;
             box-sizing: border-box;
+            outline: none;
         }
-        .grid-inputs {
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* Integratori Grid */
+        .integratori-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
+        }
 
-<div class="integratori-section">
-                <label>Protocollo Integratori (Latenza ↓)</label>
-                <div class="check-item">
-                    <input type="checkbox" id="intInositolo" class="integ-check" onchange="calculatePlan()">
-                    <span>Inositolo</span>
-                </div >
-                <div class="check-item">
-                    <input type="checkbox" id="intMagnesio" class="integ-check" onchange="calculatePlan()">
-                    <span>Magnesio</span>
-                </div >
-                <div class="check-item">
-                    <input type="checkbox" id="intGlicina" class="integ-check" onchange="calculatePlan()">
-                    <span>Glicina</span>
-                </div >
-                <div class="check-item">
-                    <input type="checkbox" id="intMelatonina" class="integ-check" onchange="calculatePlan()">
-                    <span>Melatonina</span>
-                </div >
-            </div>
+        .check-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
 
+        .check-item:hover { background: rgba(255, 255, 255, 0.1); }
 
-        <div class="card">
-            <h3>Parametri Biologici</h3>
-            <div class="input-group" style="margin-top:15px;">
-                <label>Ora di Sveglia Target</label>
-                <input type="time" id="wakeTime" onchange="calculatePlan()">
-            </div>
+        .check-item input { margin-right: 10px; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+        .check-item span { font-size: 0.85rem; }
 
-            <div class="grid-inputs">
-                <div class="input-group">
-                    <label>Cicli (90m)</label>
-                    <select id="sleepCycles" onchange="calculatePlan()">
-                        <option value="3">3 Cicli</option>
-                        <option value="4">4 Cicli</option>
-                        <option value="5" selected>5 Cicli</option>
-                        <option value="6">6 Cicli</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <label>Latenza Base (min)</label>
-                    <input type="number" id="baseLatency" value="20" onchange="calculatePlan()">
-                </div>
-            </div>
+        /* Risultati */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-item span:first-child { color: var(--text-dim); font-size: 0.9rem; }
+        .highlight { 
+            font-weight: 600; 
+            font-size: 1.1rem; 
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-<div class="integratori-section">
-                <label>Protocollo Integratori (Latenza ↓)</label>
-                <div class="check-item">
-                    <input type="checkbox" id="intMagnesio" class="integ-check" onchange="calculatePlan()">
-                    <span>Magnesio/Teanina</span>
-                </div>
-                <div class="check-item">
-                    <input type="checkbox" id="intMelatonina" class="integ-check" onchange="calculatePlan()">
-                    <span>Melatonina / Glicina</span>
-                </div>
-            </div>
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+        .alert-warning { background: rgba(251, 191, 36, 0.2); color: var(--warning); border: 1px solid var(--warning); }
 
-        <div id="warningAlert" class="alert alert-warning">
-            ⚠️ Attenzione: Inizia la routine ora per ottimizzare il sonno!
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Bio-Assistant Pro</h1>
+        <div class="time-display" id="currentTime">00:00:00</div>
+        <div class="bio-check" id="bioCheck">Sincronizzato</div>
+    </div>
+
+    <div class="card">
+        <h3>Parametri Biologici</h3>
+        <div class="input-group">
+            <label>Ora di Sveglia Target</label>
+            <input type="time" id="wakeTime" onchange="calculatePlan()">
         </div>
 
-        <div class="card">
-            <h3>Piano Bio-Sincronizzato</h3>
-            <div id="results" style="margin-top:10px;">
-                <div class="result-item">
-                    <span>Latenza Effettiva:</span>
-                    <span id="resLatency" class="highlight">--</span>
-                </div>
-                <div class="result-item">
-                    <span>Inizio Routine:</span>
-                    <span id="resStart" class="highlight">--</span>
-                </div>
-                <div class="result-item">
-                    <span>Fine Luce Blu:</span>
-                    <span id="resBlueLight" class="highlight">--</span>
-                </div>
+        <div class="grid-inputs">
+            <div class="input-group">
+                <label>Cicli (90m)</label>
+                <select id="sleepCycles" onchange="calculatePlan()">
+                    <option value="3">3 Cicli</option>
+                    <option value="4">4 Cicli</option>
+                    <option value="5" selected>5 Cicli</option>
+                    <option value="6">6 Cicli</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Latenza Base (min)</label>
+                <input type="number" id="baseLatency" value="20" onchange="calculatePlan()">
             </div>
         </div>
 
-        <div class="footer">
-            Calcolo basato su ritroso rispetto alla sveglia.
+        <label>Protocollo Integratori (Latenza ↓)</label>
+        <div class="integratori-grid">
+            <div class="check-item">
+                <input type="checkbox" id="intInositolo" class="integ-check" onchange="calculatePlan()">
+                <span>Inositolo</span>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="intMagnesio" class="integ-check" onchange="calculatePlan()">
+                <span>Magnesio</span>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="intGlicina" class="integ-check" onchange="calculatePlan()">
+                <span>Glicina</span>
+            </div>
+            <div class="check-item">
+                <input type="checkbox" id="intMelatonina" class="integ-check" onchange="calculatePlan()">
+                <span>Melatonina</span>
+            </div>
         </div>
     </div>
+
+    <div id="warningAlert" class="alert alert-warning">
+        ⚠️ Inizia la routine ora per ottimizzare il sonno!
+    </div>
+
+    <div class="card">
+        <h3>Piano Bio-Sincronizzato</h3>
+        <div id="results">
+            <div class="result-item">
+                <span>Latenza Effettiva:</span>
+                <span id="resLatency" class="highlight">--</span>
+            </div>
+            <div class="result-item">
+                <span>Inizio Routine:</span>
+                <span id="resStart" class="highlight">--</span>
+            </div>
+            <div class="result-item">
+                <span>Fine Luce Blu:</span>
+                <span id="resBlueLight" class="highlight">--</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Algoritmo basato su cicli circadiani e latenza dinamica.
+    </div>
+</div>
 
 <script>
     function updateTime() {
@@ -165,7 +243,11 @@
         const s = String(now.getSeconds()).padStart(2, '0');
         document.getElementById('currentTime').textContent = `${h}:${m}:${s}`;
         document.getElementById('bioCheck').textContent = `Sincronizzato alle ${h}:${m}`;
+        
+        // Esegui calcolo ad ogni secondo per aggiornare l'alert in tempo reale
+        calculatePlan();
     }
+    
     setInterval(updateTime, 1000);
     updateTime();
 
@@ -178,9 +260,7 @@
         let latency = parseInt(document.getElementById('baseLatency').value);
 
         // CALCOLO DINAMICO RIDUZIONE LATENZA
-        // Ogni integratore selezionato toglie 5 minuti alla latenza base
         const integratori = ['intInositolo', 'intMagnesio', 'intGlicina', 'intMelatonina'];
-        
         integratori.forEach(id => {
             const el = document.getElementById(id);
             if (el && el.checked) {
@@ -188,12 +268,10 @@
             }
         });
 
-        // Impediamo che la latenza diventi negativa
         if (latency < 0) latency = 0;
-
         document.getElementById('resLatency').textContent = `${latency} min`;
 
-        // Calcolo a ritroso dalla sveglia
+        // Calcolo a ritroso
         let totalSleepMinutes = cycles * 90;
         let routineStart = new Date();
         routineStart.setHours(wakeH, wakeM, 0);
@@ -205,7 +283,7 @@
         const startM = String(routineStart.getMinutes()).padStart(2, '0');
         document.getElementById('resStart').textContent = `${startH}:${startM}`;
 
-        // Calcolo fine luce blu (momento in cui iniziare a rilassarsi)
+        // Calcolo fine luce blu (inizio graduale della routine)
         let blueLight = new Date(routineStart.getTime() - (latency * 60000));
         const blueH = String(blueLight.getHours()).padStart(2, '0');
         const blueM = String(blueLight.getMinutes()).padStart(2, '0');
@@ -214,8 +292,6 @@
         // GESTIONE SMART ALERT
         const now = new Date();
         const alertBox = document.getElementById('warningAlert');
-        
-        // L'avviso appare solo se l'ora attuale ha superato l'orario di inizio routine
         if (now > routineStart) {
             alertBox.style.display = 'block';
         } else {
@@ -223,9 +299,9 @@
         }
     }
 
-
-    // Inizializza all'avvio
     window.onload = calculatePlan;
 </script>
+
 </body>
 </html>
+```
