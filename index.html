@@ -1,64 +1,71 @@
+
 <!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Primal Engine · Calcolatore Sonno Circadiano</title>
+<title>Primal Engine · Sonno Circadiano</title>
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0f111a;
-  --card: #1a1d2e;
-  --border: #2a2f45;
-  --ink: #e8eaf6;
-  --mut: #9aa0c0;
-  --accent: #7c83e0;
-  --accent-2: #a78bfa;
-  --danger: #ef4444;
-  --danger-bg: rgba(239,68,68,.12);
+  --bg: #0c0e17;
+  --card: #161a28;
+  --border: #2a3148;
+  --ink: #eef0fa;
+  --mut: #9aa3c7;
+  --accent: #818cf8;
+  --accent-2: #c084fc;
+  --danger: #f87171;
+  --danger-bg: rgba(248,113,113,.15);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0 auto;
-  max-width: 540px;
+  max-width: 520px;
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, sans-serif;
-  padding: 20px 16px 48px;
+  padding: 18px 14px 40px;
 }
-h1 { font-size: 1.4rem; margin: 0 0 4px; }
-.sub { color: var(--mut); font-size: .9rem; margin: 0 0 20px; }
+h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -0.3px; }
+.sub { color: var(--mut); font-size: .88rem; margin: 0 0 18px; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 16px 18px;
+  padding: 16px 16px 10px;
   margin-bottom: 14px;
 }
 .card h2 { font-size: 1rem; margin: 0 0 12px; color: var(--accent-2); }
-label { display: block; font-size: .85rem; color: var(--mut); margin: 10px 0 4px; }
+label { display: block; font-size: .84rem; color: var(--mut); margin: 10px 0 4px; }
 input[type="time"], input[type="number"], select {
   width: 100%;
-  background: #12141f;
+  background: #10131c;
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px;
+  padding: 11px 12px;
   font: inherit;
-  min-height: 48px;
+  min-height: 46px;
 }
-.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-.checks label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-size: .95rem; cursor: pointer; }
-.checks input { accent-color: var(--accent); }
+.supp-grid {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 8px 10px;
+  align-items: center;
+  margin-top: 6px;
+}
+.supp-grid label { margin: 0; color: var(--ink); font-size: .95rem; }
 .result-row {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
+  align-items: baseline;
+  padding: 9px 0;
   border-bottom: 1px solid var(--border);
 }
 .result-row:last-child { border: none; }
 .result-label { color: var(--mut); font-size: .9rem; }
-.result-value { font-size: 1.2rem; font-weight: 650; }
+.result-value { font-size: 1.22rem; font-weight: 650; letter-spacing: -0.2px; }
 .result-value.accent { color: var(--accent-2); }
 .warning {
   display: none;
@@ -66,24 +73,25 @@ input[type="time"], input[type="number"], select {
   border: 1px solid var(--danger);
   color: #fecaca;
   border-radius: 12px;
-  padding: 12px;
+  padding: 12px 14px;
   margin-top: 10px;
   font-weight: 600;
+  font-size: .95rem;
 }
 .warning.show { display: block; }
-.footer { margin-top: 24px; font-size: .78rem; color: var(--mut); text-align: center; }
+.footer { margin-top: 20px; font-size: .78rem; color: var(--mut); text-align: center; line-height: 1.4; }
 </style>
 </head>
 <body>
 <h1>Primal Engine</h1>
-<p class="sub">Calcolatore del ritmo circadiano e del sonno per turnisti</p>
+<p class="sub">Calcolatore del ritmo circadiano · latenza corretta</p>
 
 <div class="card">
   <h2>Parametri di base</h2>
-  <label>Orario di sveglia desiderato</label>
+  <label>Orario di sveglia</label>
   <input type="time" id="wake" value="07:00">
 
-  <label>Cicli di sonno (90 min)</label>
+  <label>Cicli di sonno (90 minuti)</label>
   <select id="cycles">
     <option value="4">4 cicli (6 h)</option>
     <option value="5" selected>5 cicli (7,5 h)</option>
@@ -91,35 +99,39 @@ input[type="time"], input[type="number"], select {
     <option value="7">7 cicli (10,5 h)</option>
   </select>
 
-  <label>Latenza base (minuti)</label>
-  <input type="number" id="latency" min="0" max="60" value="15">
-
-  <label>Protocollo Integratori (−5 min ciascuno)</label>
-  <div class="checks">
-    <label><input type="checkbox" id="inositol"> Inositolo</label>
-    <label><input type="checkbox" id="magnesium"> Magnesio</label>
-    <label><input type="checkbox" id="glycine"> Glicina</label>
-    <label><input type="checkbox" id="melatonin"> Melatonina</label>
-  </div>
+  <label>Latenza base (minuti per addormentarsi)</label>
+  <input type="number" id="baseLatency" min="0" max="60" value="20">
 </div>
 
 <div class="card">
-  <h2>Vincoli di turno (stile Primal Engine)</h2>
+  <h2>Integratori dinamici (riduzione latenza)</h2>
+  <div class="supp-grid">
+    <label>Inositolo</label>
+    <input type="number" id="inositol" min="0" max="20" value="0" placeholder="min">
+    <label>Magnesio</label>
+    <input type="number" id="magnesium" min="0" max="20" value="0" placeholder="min">
+    <label>Glicina</label>
+    <input type="number" id="glycine" min="0" max="20" value="0" placeholder="min">
+    <label>Melatonina</label>
+    <input type="number" id="melatonin" min="0" max="20" value="0" placeholder="min">
+  </div>
+  <p style="font-size:.8rem;color:var(--mut);margin:8px 0 0">Inserisci i minuti di riduzione per ogni integratore attivo (0 = non usato).</p>
+</div>
+
+<div class="card">
+  <h2>Vincoli di turno</h2>
   <label>Tipo di turno</label>
   <select id="shiftType">
-    <option value="M">Mattina (PRE_SHIFT)</option>
-    <option value="N">Notte (POST_SHIFT)</option>
-    <option value="R">Riposo</option>
+    <option value="PRE">Mattina / PRE_SHIFT</option>
+    <option value="POST">Notte / POST_SHIFT</option>
+    <option value="OFF">Riposo</option>
   </select>
-
   <label>Inizio turno</label>
   <input type="time" id="shiftStart" value="08:00">
-
   <label>Fine turno</label>
   <input type="time" id="shiftEnd" value="16:00">
-
-  <label>Tragitto + preparazione (minuti totali prima del turno)</label>
-  <input type="number" id="prep" min="0" max="120" value="45">
+  <label>Buffer preparazione + tragitto (min)</label>
+  <input type="number" id="buffer" min="0" max="120" value="45">
 </div>
 
 <div class="card">
@@ -141,8 +153,8 @@ input[type="time"], input[type="number"], select {
     <span class="result-value accent" id="onset">--:--</span>
   </div>
   <div class="result-row">
-    <span class="result-label">Durata sonno pianificata</span>
-    <span class="result-value" id="duration">--</span>
+    <span class="result-label">Latenza totale effettiva</span>
+    <span class="result-value" id="latDisplay">-- min</span>
   </div>
   <div class="warning" id="warning">
     ATTENZIONE: Hai superato l’orario ideale per iniziare la routine!
@@ -150,7 +162,9 @@ input[type="time"], input[type="number"], select {
 </div>
 
 <p class="footer">
-  Logica ispirata al Primal Engine (Processo S + C, vincoli di turno, latenza adattiva).<br>
+  Addormentamento = Sveglia − (cicli×90) − latenza<br>
+  Ora di Letto = Addormentamento − latenza<br>
+  Inizio Routine = Ora di Letto − 15 min · Fine Luce Blu = −30 min<br>
   Strumento informativo, non diagnostico.
 </p>
 
@@ -166,64 +180,72 @@ function fromMin(m) {
   m = ((m % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
   const mi = Math.round(m % 60);
-  return `${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}`;
+  return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
 }
 
 function calculate() {
   const wake = toMin($("wake").value);
   const cycles = +$("cycles").value || 5;
-  const baseLat = Math.max(0, +$("latency").value || 0);
-  const checked = ["inositol","magnesium","glycine","melatonin"]
-    .filter(id => $(id).checked).length;
-  const totalLat = Math.max(0, baseLat - checked * 5);
+  const baseLat = Math.max(0, +$("baseLatency").value || 0);
 
-  // Durata target dai cicli
-  const targetDuration = cycles * 90;
+  // Riduzione dinamica dagli integratori
+  const reduction =
+    (+$("inositol").value || 0) +
+    (+$("magnesium").value || 0) +
+    (+$("glycine").value || 0) +
+    (+$("melatonin").value || 0);
+  const totalLatency = Math.max(0, baseLat - reduction);
 
-  // Addormentamento effettivo = sveglia - (durata + latenza)
-  let onset = wake - (targetDuration + totalLat);
+  // Addormentamento Effettivo = Sveglia − (cicli×90) − latenza totale
+  let onset = wake - (cycles * 90 + totalLatency);
 
-  // Vincoli di turno (ispirati a deriveTimeBounds del plan-generator)
+  // Vincoli di turno
   const shiftType = $("shiftType").value;
   const shiftStart = toMin($("shiftStart").value);
   const shiftEnd = toMin($("shiftEnd").value);
-  const prep = +$("prep").value || 45;
+  const buffer = +$("buffer").value || 45;
 
-  if (shiftType === "M") {
-    // PRE_SHIFT: non svegliarsi dopo shiftStart - prep
-    const latestWake = shiftStart - prep;
+  if (shiftType === "PRE") {
+    const latestWake = shiftStart - buffer;
     if (wake > latestWake) {
-      // Forza la sveglia entro il limite
-      const adjustedWake = latestWake;
-      onset = adjustedWake - (targetDuration + totalLat);
+      // Forza la sveglia entro il limite di sicurezza
+      const forcedWake = latestWake;
+      onset = forcedWake - (cycles * 90 + totalLatency);
     }
-  } else if (shiftType === "N") {
-    // POST_SHIFT: sonno dopo fine turno + commute
+  } else if (shiftType === "POST") {
     const earliestOnset = shiftEnd + 30; // return commute semplificato
     if (onset < earliestOnset) onset = earliestOnset;
   }
 
-  const routineStart = onset - totalLat;
-  const blueEnd = routineStart - 30;
-  const bedTime = routineStart; // lights-out / ora di letto
+  // Ora di Letto (lights-out) = Addormentamento − latenza
+  const bed = onset - totalLatency;
 
-  $("blue").textContent = fromMin(blueEnd);
-  $("routine").textContent = fromMin(routineStart);
-  $("bed").textContent = fromMin(bedTime);
+  // Inizio Routine = Ora di Letto − 15 min
+  const routine = bed - 15;
+
+  // Fine Luce Blu = Inizio Routine − 30 min
+  const blue = routine - 30;
+
+  $("blue").textContent = fromMin(blue);
+  $("routine").textContent = fromMin(routine);
+  $("bed").textContent = fromMin(bed);
   $("onset").textContent = fromMin(onset);
-  $("duration").textContent = `${(targetDuration / 60).toFixed(1)} h`;
+  $("latDisplay").textContent = `${totalLatency} min`;
 
-  // Warning tempo reale
+  // Warning real-time
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const routineNorm = ((routineStart % 1440) + 1440) % 1440;
-  const isLate = nowMin > routineNorm && (nowMin - routineNorm) < 720;
+  const routineNorm = ((routine % 1440) + 1440) % 1440;
+  const isLate = nowMin > routineNorm && (nowMin - routineNorm) < 12 * 60;
   $("warning").classList.toggle("show", isLate);
 }
 
-["wake","cycles","latency","shiftType","shiftStart","shiftEnd","prep",
- "inositol","magnesium","glycine","melatonin"]
-  .forEach(id => $(id).addEventListener("input", calculate));
+const inputs = [
+  "wake", "cycles", "baseLatency",
+  "inositol", "magnesium", "glycine", "melatonin",
+  "shiftType", "shiftStart", "shiftEnd", "buffer"
+];
+inputs.forEach(id => $(id).addEventListener("input", calculate));
 
 calculate();
 setInterval(calculate, 60_000);
