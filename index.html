@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="it">
 <head>
@@ -16,6 +17,7 @@
   --accent-2: #c084fc;
   --danger: #f87171;
   --danger-bg: rgba(248,113,113,.15);
+  --ok: #34d399;
 }
 * { box-sizing: border-box; }
 body {
@@ -28,6 +30,16 @@ body {
 }
 h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -0.3px; }
 .sub { color: var(--mut); font-size: .88rem; margin: 0 0 18px; }
+.now {
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.now .time { font-size: 2.1rem; font-weight: 700; color: var(--accent-2); margin: 0; }
+.now .label { color: var(--mut); font-size: .85rem; margin: 0; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -49,7 +61,7 @@ input[type="time"], input[type="number"], select {
 }
 .supp-grid {
   display: grid;
-  grid-template-columns: 1fr 90px;
+  grid-template-columns: 1fr 100px;
   gap: 8px 10px;
   align-items: center;
   margin-top: 6px;
@@ -82,11 +94,16 @@ input[type="time"], input[type="number"], select {
 </style>
 </head>
 <body>
+<div class="now">
+  <p class="label">Ora attuale</p>
+  <p class="time" id="currentTime">--:--</p>
+</div>
+
 <h1>Primal Engine</h1>
-<p class="sub">Calcolatore del ritmo circadiano · latenza corretta</p>
+<p class="sub">Imposta solo l’orario di sveglia e gli integratori assunti</p>
 
 <div class="card">
-  <h2>Parametri di base</h2>
+  <h2>Sveglia desiderata</h2>
   <label>Orario di sveglia</label>
   <input type="time" id="wake" value="07:00">
 
@@ -97,40 +114,21 @@ input[type="time"], input[type="number"], select {
     <option value="6">6 cicli (9 h)</option>
     <option value="7">7 cicli (10,5 h)</option>
   </select>
-
-  <label>Latenza base (minuti per addormentarsi)</label>
-  <input type="number" id="baseLatency" min="0" max="60" value="20">
 </div>
 
 <div class="card">
-  <h2>Integratori dinamici (riduzione latenza)</h2>
+  <h2>Integratori assunti</h2>
   <div class="supp-grid">
-    <label>Inositolo</label>
-    <input type="number" id="inositol" min="0" max="20" value="0" placeholder="min">
-    <label>Magnesio</label>
-    <input type="number" id="magnesium" min="0" max="20" value="0" placeholder="min">
-    <label>Glicina</label>
-    <input type="number" id="glycine" min="0" max="20" value="0" placeholder="min">
-    <label>Melatonina</label>
-    <input type="number" id="melatonin" min="0" max="20" value="0" placeholder="min">
+    <label>Glicina (g)</label>
+    <input type="number" id="glycine" min="0" max="10" step="0.1" value="0">
+    <label>Inositolo (mg)</label>
+    <input type="number" id="inositol" min="0" max="4000" step="50" value="0">
+    <label>Magnesio elementare (mg)</label>
+    <input type="number" id="magnesium" min="0" max="600" step="25" value="0">
+    <label>Melatonina (mg)</label>
+    <input type="number" id="melatonin" min="0" max="10" step="0.1" value="0">
   </div>
-  <p style="font-size:.8rem;color:var(--mut);margin:8px 0 0">Inserisci i minuti di riduzione per ogni integratore attivo (0 = non usato).</p>
-</div>
-
-<div class="card">
-  <h2>Vincoli di turno</h2>
-  <label>Tipo di turno</label>
-  <select id="shiftType">
-    <option value="PRE">Mattina / PRE_SHIFT</option>
-    <option value="POST">Notte / POST_SHIFT</option>
-    <option value="OFF">Riposo</option>
-  </select>
-  <label>Inizio turno</label>
-  <input type="time" id="shiftStart" value="08:00">
-  <label>Fine turno</label>
-  <input type="time" id="shiftEnd" value="16:00">
-  <label>Buffer preparazione + tragitto (min)</label>
-  <input type="number" id="buffer" min="0" max="120" value="45">
+  <p style="font-size:.8rem;color:var(--mut);margin:8px 0 0">Latenza base senza integratori: 20 minuti. Le quantità riducono il tempo tra letto e addormentamento.</p>
 </div>
 
 <div class="card">
@@ -152,8 +150,8 @@ input[type="time"], input[type="number"], select {
     <span class="result-value accent" id="onset">--:--</span>
   </div>
   <div class="result-row">
-    <span class="result-label">Latenza totale effettiva</span>
-    <span class="result-value" id="latDisplay">-- min</span>
+    <span class="result-label">Latenza effettiva</span>
+    <span class="result-value" id="latDisplay">20 min</span>
   </div>
   <div class="warning" id="warning">
     ATTENZIONE: Hai superato l’orario ideale per iniziare la routine!
@@ -169,6 +167,7 @@ input[type="time"], input[type="number"], select {
 
 <script>
 const $ = id => document.getElementById(id);
+const BASE_LATENCY = 20; // minuti senza integratori
 
 function toMin(t) {
   if (!t) return 0;
@@ -182,42 +181,45 @@ function fromMin(m) {
   return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
 }
 
+// Riduzione saturante: dose → minuti di riduzione (max)
+function satReduction(dose, halfDose, maxRed) {
+  if (dose <= 0) return 0;
+  return maxRed * (1 - Math.exp(-dose / halfDose));
+}
+
+function totalLatency() {
+  const gly = +$("glycine").value || 0;       // grammi
+  const ino = +$("inositol").value || 0;      // mg
+  const mag = +$("magnesium").value || 0;     // mg elementare
+  const mel = +$("melatonin").value || 0;     // mg
+
+  // Parametri empirici ragionevoli
+  const redGly = satReduction(gly, 2.5, 6);     // ~3g → ~4-5 min
+  const redIno = satReduction(ino, 800, 5);     // ~1g → ~3-4 min
+  const redMag = satReduction(mag, 250, 7);     // ~300mg → ~5 min
+  const redMel = satReduction(mel, 1.2, 12);    // ~1-2mg → 7-10 min
+
+  const reduction = redGly + redIno + redMag + redMel;
+  return Math.max(5, BASE_LATENCY - reduction); // minimo 5 minuti
+}
+
+function updateClock() {
+  const now = new Date();
+  $("currentTime").textContent = now.toLocaleTimeString("it", { hour: "2-digit", minute: "2-digit" });
+}
+
 function calculate() {
+  updateClock();
+
   const wake = toMin($("wake").value);
   const cycles = +$("cycles").value || 5;
-  const baseLat = Math.max(0, +$("baseLatency").value || 0);
+  const latency = totalLatency();
 
-  // Riduzione dinamica dagli integratori
-  const reduction =
-    (+$("inositol").value || 0) +
-    (+$("magnesium").value || 0) +
-    (+$("glycine").value || 0) +
-    (+$("melatonin").value || 0);
-  const totalLatency = Math.max(0, baseLat - reduction);
+  // Addormentamento Effettivo = Sveglia − (cicli×90) − latenza
+  const onset = wake - (cycles * 90 + latency);
 
-  // Addormentamento Effettivo = Sveglia − (cicli×90) − latenza totale
-  let onset = wake - (cycles * 90 + totalLatency);
-
-  // Vincoli di turno
-  const shiftType = $("shiftType").value;
-  const shiftStart = toMin($("shiftStart").value);
-  const shiftEnd = toMin($("shiftEnd").value);
-  const buffer = +$("buffer").value || 45;
-
-  if (shiftType === "PRE") {
-    const latestWake = shiftStart - buffer;
-    if (wake > latestWake) {
-      // Forza la sveglia entro il limite di sicurezza
-      const forcedWake = latestWake;
-      onset = forcedWake - (cycles * 90 + totalLatency);
-    }
-  } else if (shiftType === "POST") {
-    const earliestOnset = shiftEnd + 30; // return commute semplificato
-    if (onset < earliestOnset) onset = earliestOnset;
-  }
-
-  // Ora di Letto (lights-out) = Addormentamento − latenza
-  const bed = onset - totalLatency;
+  // Ora di Letto = Addormentamento − latenza
+  const bed = onset - latency;
 
   // Inizio Routine = Ora di Letto − 15 min
   const routine = bed - 15;
@@ -229,7 +231,7 @@ function calculate() {
   $("routine").textContent = fromMin(routine);
   $("bed").textContent = fromMin(bed);
   $("onset").textContent = fromMin(onset);
-  $("latDisplay").textContent = `${totalLatency} min`;
+  $("latDisplay").textContent = `${Math.round(latency)} min`;
 
   // Warning real-time
   const now = new Date();
@@ -239,15 +241,11 @@ function calculate() {
   $("warning").classList.toggle("show", isLate);
 }
 
-const inputs = [
-  "wake", "cycles", "baseLatency",
-  "inositol", "magnesium", "glycine", "melatonin",
-  "shiftType", "shiftStart", "shiftEnd", "buffer"
-];
-inputs.forEach(id => $(id).addEventListener("input", calculate));
+["wake", "cycles", "glycine", "inositol", "magnesium", "melatonin"]
+  .forEach(id => $(id).addEventListener("input", calculate));
 
 calculate();
-setInterval(calculate, 60_000);
+setInterval(calculate, 30_000); // aggiorna orologio e warning ogni 30s
 </script>
 </body>
 </html>
