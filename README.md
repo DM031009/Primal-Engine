@@ -1,55 +1,52 @@
 # Primal Engine
 
-TypeScript project containing the Primal Engine core modules and integration tests.
+Calcolatore del ritmo circadiano e del sonno per turnisti.  
+Applicazione web single-page (HTML + CSS + JavaScript Vanilla), senza dipendenze esterne.
 
-## Project structure
+## Funzionalità
 
-```text
-.
-├── src/
-│   └── core/
-│       ├── circadian-engine.ts
-│       ├── plan-generator.ts
-│       └── types.ts
-├── tests/
-│   └── golden-path.integration.test.ts
-├── package.json
-├── tsconfig.json
-└── README.md
+- Calcolo preciso degli orari di sonno basato su cicli da 90 minuti
+- Distinzione chiara tra:
+  - **Fine Luce Blu**
+  - **Inizio Routine**
+  - **Ora di Letto** (lights-out)
+  - **Addormentamento Effettivo**
+- Latenza adattiva con integratori dinamici (Inositolo, Magnesio, Glicina, Melatonina)
+- Supporto vincoli di turno (`PRE_SHIFT` / `POST_SHIFT`)
+- Warning in tempo reale se si supera l’orario ideale di inizio routine
+- Interfaccia dark mode, responsive e ottimizzata per mobile
+- Funziona completamente offline
+
+## Come usarlo
+
+1. Scarica o clona il repository.
+2. Apri il file `index.html` in qualsiasi browser moderno.
+3. Imposta i parametri e visualizza il piano calcolato.
+
+### Pubblicazione su GitHub Pages
+
+1. Carica i file nella root del repository.
+2. Vai in **Settings → Pages**.
+3. Seleziona il branch `main` e la cartella `/ (root)`.
+4. Il sito sarà disponibile all’indirizzo  
+   `https://<username>.github.io/<repo>/`
+
+## Logica di calcolo
+
+```
+Latenza totale = Latenza base − riduzione integratori (minimo 0)
+
+Addormentamento Effettivo = Sveglia − (Cicli × 90) − Latenza totale
+Ora di Letto          = Addormentamento Effettivo − Latenza totale
+Inizio Routine        = Ora di Letto − 15 minuti
+Fine Luce Blu         = Inizio Routine − 30 minuti
 ```
 
-## Requirements
+## Note
 
-- Node.js 20 or later
-- npm
+Strumento informativo. Non sostituisce il parere di un medico.  
+Se hai sonno, non guidare.
 
-## Install
+## Licenza
 
-```bash
-npm install
-```
-
-## Check the TypeScript files
-
-```bash
-npm run typecheck
-```
-
-## Run the integration tests
-
-```bash
-npm test
-```
-
-## Run both checks
-
-```bash
-npm run check
-```
-
-## Notes
-
-The project configuration uses TypeScript and `tsx` with Node's built-in test
-runner. The existing source and test files were not changed. If the integration
-test imports a different test framework or requires additional runtime packages,
-the dependencies and test script should be adjusted to match those imports.
+MIT © DM031009
